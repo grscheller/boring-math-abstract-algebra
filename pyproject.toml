@@ -6,7 +6,7 @@ build-backend = "flit_core.buildapi"
 name = "boring-math-abstract-algebra"
 version = "1.2.0"
 readme = "README.md"
-requires-python = ">=3.13"
+requires-python = ">=3.12"  # syntactic floor: known to SyntaxError below this
 authors = [
   { name = "Geoffrey R. Scheller", email = "geoffrey@scheller.com" },
 ]
@@ -20,7 +20,7 @@ classifiers = [
   "Intended Audience :: Education",
   "License :: OSI Approved :: Apache Software License",
   "Operating System :: OS Independent",
-  "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",  # only versions which have past pytest
   "Typing :: Typed",
 ]
 dependencies = [
@@ -34,7 +34,14 @@ Documentation ="https://grscheller.github.io/boring-math-abstract-algebra/releas
 Homepage = "https://grscheller.github.io/boring-math/"
 Source = "https://github.com/grscheller/boring-math-abstract-algebra"
 
-[project.optional-dependencies]
+[dependency-groups]
+docs = [
+  "furo>=2025.12.19",
+  "sphinx>=9.1",
+]
+pub = [
+  "flit",
+]
 test = [
   "pytest>=8.4.1",
   "numpy>=2.4.4",
@@ -43,6 +50,12 @@ test = [
 
 [tool.flit.module]
 name = "boring_math.abstract_algebra"
+
+[tool.flit.sdist]
+exclude = [
+  "docs/",
+  "tests/",
+]
 
 [tool.mypy]
 explicit_package_bases = true
@@ -60,6 +73,9 @@ testpaths = ["tests/"]
 [tool.ruff]
 target-version = "py314"
 
+[tool.ruff.lint]
+ignore = ["RUF022", "E741"]
+
 [tool.ruff.lint.flake8-quotes]
 docstring-quotes = "double"
 
@@ -68,7 +84,6 @@ docstring-quotes = "double"
   "E731",
   "C901",
 ]
-"**/*.py" = ["E741"]
 
 [tool.ruff.format]
 quote-style = "single"

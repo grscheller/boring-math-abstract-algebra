@@ -204,8 +204,8 @@ class BaseSet[H: Hashable](ABC):
         .. admonition:: Narrow the rep with a concrete algebra's
                         many-to-one "narrowing" function.
 
-        :param rep: Hashable value of type H.
-        :returns: The narrowed coset representative.
+            :param rep: Hashable value of type H.
+            :returns: The narrowed coset representative.
 
         """
         return self._narrow(rep)

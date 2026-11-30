@@ -1,7 +1,7 @@
 Description
------------
+===========
 
 .. automodule:: boring_math.abstract_algebra
-    :synopsis:
-    :noindex:
-
+    :no-members:
+    :ignore-module-all:
+    :no-index:

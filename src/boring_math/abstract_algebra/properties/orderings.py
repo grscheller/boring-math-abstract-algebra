@@ -59,6 +59,7 @@ class TotalOrder[O](PartialOrder[O], Protocol):
     def __lt__(self, right: Self) -> bool:
         """
         .. admonition:: lt
+
             :param right: RHS of < comparison
             :returns: self < right
 
@@ -68,6 +69,7 @@ class TotalOrder[O](PartialOrder[O], Protocol):
     def __ge__(self, right: Self) -> bool:
         """
         .. admonition:: ge
+
             :param right: RHS of ``>=`` comparison
             :returns: ``self >= right``
 
@@ -77,6 +79,7 @@ class TotalOrder[O](PartialOrder[O], Protocol):
     def __gt__(self, right: Self) -> bool:
         """
         .. admonition:: gt
+
             :param right: RHS of ``>`` comparison
             :returns: ``self > right``
 

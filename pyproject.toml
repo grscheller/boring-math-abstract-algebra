@@ -4,7 +4,7 @@ build-backend = "flit_core.buildapi"
 
 [project]
 name = "boring-math-abstract-algebra"
-version = "1.2.0"
+version = "5.0.0"
 description = "Abstract algebra representation library."
 readme = "README.md"
 requires-python = ">=3.14"  # floor: PEP 649/749 deferred annotations — class-level self-reference NameErrors on <3.14
@@ -26,12 +26,12 @@ classifiers = [
   "Typing :: Typed",
 ]
 dependencies = [
-  "pythonic-fp-fptools>=5.4.0",
+  "pythonic-fp-fptools>=6.2.0,<7",
 ]
 
 [project.urls]
 Changelog = "https://github.com/grscheller/boring-math-abstract-algebra/blob/main/CHANGELOG.md"
-Documentation ="https://grscheller.github.io/boring-math-abstract-algebra/release/html/"
+Documentation = "https://grscheller.github.io/boring-math-abstract-algebra"
 Homepage = "https://grscheller.github.io/boring-math/"
 Source = "https://github.com/grscheller/boring-math-abstract-algebra"
 
@@ -43,7 +43,7 @@ docs = [
 test = [
   "pytest>=8.4.1",
   "numpy>=2.4.4",
-  "pythonic-fp-numpy>=1.0.0",
+  "pythonic-fp-numpy>=6.1.0,<7",
 ]
 
 [tool.flit.module]

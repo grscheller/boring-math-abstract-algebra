@@ -14,6 +14,19 @@ See [Semantic Versioning 2.0.0](https://semver.org).
 
 ## Releases and Important Milestones
 
+### Released PyPI version 5.0.0 - 2026-12-01
+
+Part of the coordinated boring-math 5.0.0 PyPI release. Start of a
+new rolling release series capped at `>=5.0,<6`. No API changes.
+
+- requires Python 3.14+, PEP 649/749 deferred annotations
+- dependency capped: pythonic-fp-fptools `>=6.2,<7`
+- docstrings brought to the current Sphinx standard, fixed
+  malformed admonitions
+- test dependency group now includes boring-math-number-theory
+- docs now built like the Pythonic FP projects: current and
+  previous PyPI releases published on GH-Pages
+
 ### Released PyPI version 1.1.0 - 2026-01-17
 
 Narrowed focus to just concrete representations of algebras.

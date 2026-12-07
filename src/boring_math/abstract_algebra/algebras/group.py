@@ -89,7 +89,7 @@ class GroupElement[H: Hashable](MonoidElement[H]):
                 r, n = mult(r, r1), n - 1
             return cast(Self, algebra(r))
         else:
-            g = (g_inv := type(self)(invert(self()), cast(Group[H], algebra)))
+            g = (g_inv := cast(Self, algebra(invert(self()))))
             while n < -1:
                 g, n = g * g_inv, n + 1
             return g

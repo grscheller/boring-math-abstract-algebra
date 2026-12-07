@@ -14,7 +14,29 @@ See [Semantic Versioning 2.0.0](https://semver.org).
 
 ## Releases and Important Milestones
 
-### Released PyPI version 5.0.0 - 2026-12-01
+### PyPI Released 5.1.0 - 2026-12-07
+
+Two bugs fixed and test tests/elements/test_element_identity.py added to
+test suite that would have caught them.
+
+g ** -1 bypassed interning (a real bug). GroupElement.__pow__ builds the
+inverse with type(self)(invert(self()), algebra), which skips algebra(...).
+In ℤ₅,  `G(2) ** -1` is `G(3)` is `False`, though == is True. For `n < −1`
+the loop's `g * g_inv` goes back through algebra(), so only n = −1 hands
+back an un-interned duplicate. AbelianGroupElement uses -self, which
+interns correctly. The fix is to use algebra(invert(self())).
+
+Elements were unhashable. BaseElement defines __eq__ without __hash__,
+so Python sets __hash__ = None, and hash(G(2)) raises TypeError. Elements
+can't be put in sets or use them as dict keys. Future plans for subgroups,
+cosets, orbits under group actions, and Sylow subgroups all want sets
+of elements. Adding def __hash__(self): return hash(self._rep) is
+consistent with __eq__ method used since equal elements have equal reps.
+
+Minor bump needed since `BaseSet` and `BaseElement` are no longer
+implementation details.
+
+### PyPI Released 5.0.0 - 2026-12-01
 
 Part of the coordinated boring-math 5.0.0 PyPI release. Start of a
 new rolling release series capped at `>=5.0,<6`. No API changes.
@@ -27,14 +49,14 @@ new rolling release series capped at `>=5.0,<6`. No API changes.
 - docs now built like the Pythonic FP projects: current and
   previous PyPI releases published on GH-Pages
 
-### Released PyPI version 1.1.0 - 2026-01-17
+### PyPI version 1.1.0 - 2026-01-17
 
 Narrowed focus to just concrete representations of algebras.
 
 Decided to take a break from abstract algebra for a while. New algebra
 efforts will likely be done in new PyPI projects.
 
-### Released PyPI version 0.1.0 - 2025-12-01
+### PyPI version 0.1.0 - 2025-12-01
 
 Suspect I am off with my test dependencies in pyproject.toml
 

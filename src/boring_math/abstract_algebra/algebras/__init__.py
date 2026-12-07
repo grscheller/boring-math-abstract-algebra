@@ -85,7 +85,7 @@ class BaseElement[H: Hashable](ABC):
     def __init__(
         self,
         rep: H,
-        algebra: 'BaseSet[H]',
+        algebra: BaseSet[H],
     ) -> None:
         """
         .. admonition:: abstract base class for algebra element
@@ -136,10 +136,24 @@ class BaseElement[H: Hashable](ABC):
             return False
         if self is right:
             return True
-        if (rep_self := self()) == (rep_right := right()):
-            if type(rep_self) is type(rep_right):
-                return True
-        return False
+        return (rep_self := self()) == (rep_right := right()) and type(
+            rep_self
+        ) is type(rep_right)
+
+    def __hash__(self) -> int:
+        """
+        .. admonition:: hash
+
+            :returns: The hash of the element's rep.
+
+            .. note::
+
+                Consistent with ``__eq__``, equal elements have equal
+                reps and therefore equal hashes. This lets elements be
+                members of sets and keys of dicts.
+
+        """
+        return hash(self._rep)
 
     def __add__(self, right: Self) -> Self | NotImplementedType:
         return NotImplemented
@@ -169,7 +183,7 @@ class BaseSet[H: Hashable](ABC):
         self._add: Callable[[H, H], H] | None = None
         self._zero: H | None = None
         self._neg: Callable[[H], H] | None = None
-        self._elements: NaturalMapping[H, BaseElement[H]] = dict()
+        self._elements: NaturalMapping[H, BaseElement[H]] = {}
         if narrow is None:
             self._narrow: Callable[[H], H] = lambda h: h
         else:
@@ -212,16 +226,18 @@ class BaseSet[H: Hashable](ABC):
 
 
 # Import concrete implementations after abstract class definitions above
-from .semigroup import Semigroup, SemigroupElement  #noqa: E402
-from .monoid import Monoid, MonoidElement  #noqa: E402
-from .group import Group, GroupElement  # noqa: E402
-from .commutative_semigroup import CommutativeSemigroup, CommutativeSemigroupElement  # noqa: E402
-from .commutative_monoid import CommutativeMonoid, CommutativeMonoidElement  # noqa: E402
-from .abelian_group import AbelianGroup, AbelianGroupElement  # noqa: E402
-from .ring import Ring, RingElement  # noqa: E402
-from .field import Field, FieldElement  # noqa: E402
+from .abelian_group import AbelianGroup, AbelianGroupElement
+from .commutative_monoid import CommutativeMonoid, CommutativeMonoidElement
+from .commutative_semigroup import CommutativeSemigroup, CommutativeSemigroupElement
+from .field import Field, FieldElement
+from .group import Group, GroupElement
+from .monoid import Monoid, MonoidElement
+from .ring import Ring, RingElement
+from .semigroup import Semigroup, SemigroupElement
 
 __all__ = [
+    'BaseSet',
+    'BasetElement',
     'Semigroup',
     'SemigroupElement',
     'Monoid',

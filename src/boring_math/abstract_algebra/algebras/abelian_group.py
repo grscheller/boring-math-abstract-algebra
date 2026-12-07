@@ -37,6 +37,7 @@ Abelian Group
 
 from collections.abc import Callable, Hashable
 from typing import Self, cast
+
 from pythonic_fp.fptools.function import compose
 from .commutative_monoid import CommutativeMonoid, CommutativeMonoidElement
 

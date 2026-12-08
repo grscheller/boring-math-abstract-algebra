@@ -33,7 +33,9 @@ Commutative Semigroup
 
 from collections.abc import Callable, Hashable
 from typing import Self, cast
+
 from pythonic_fp.fptools.function import compose, partial
+
 from . import BaseSet, BaseElement
 
 __all__ = ['CommutativeSemigroup', 'CommutativeSemigroupElement']
@@ -43,7 +45,7 @@ class CommutativeSemigroupElement[H: Hashable](BaseElement[H]):
     def __init__(
         self,
         rep: H,
-        algebra: 'CommutativeSemigroup[H]',
+        algebra: CommutativeSemigroup[H],
     ) -> None:
         super().__init__(rep, algebra)
 
@@ -57,7 +59,7 @@ class CommutativeSemigroupElement[H: Hashable](BaseElement[H]):
             :returns: A string meaningful to an end user.
 
         """
-        return f'CommutativeSemigroupElement<{str(self._rep)}>'
+        return f'CommutativeSemigroupElement<{self._rep!s}>'
 
     def __add__(self, right: Self) -> Self:
         """

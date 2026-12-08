@@ -1,4 +1,4 @@
-# Copyright 2025 Geoffrey R. Scheller
+# Copyright 2025-2026 Geoffrey R. Scheller
 #
 # Licensed under the Apache License, Version 2.0 (the "License")
 # you may not use this file except in compliance with the License.
@@ -49,12 +49,12 @@ class TestInt:
     assert n is 6 - 1
 
     # ints pretend to be singletons
-    m = 2*(10000 + 21)
-    n = 42 + 2*10000
-    assert m == 20042
-    assert n == 20042
-    assert m is not 20000 + 42
-    assert n is not 10042 + 10000
+    p = 2*(10000 + 21)
+    q = 42 + 2*10000
+    assert p == 20042
+    assert q == 20042
+    assert p is not 20000 + 42
+    assert q is not 10042 + 10000
 
 class TestRingInt:
     def test_equality_identity(self) -> None:
@@ -64,9 +64,6 @@ class TestRingInt:
         five = rint(5)
         high_five = rint(5)
 
-        assert zero == zero
-        assert one == one
-        assert five == five
         assert five == high_five
         assert zero != one
         assert one != five
@@ -77,9 +74,6 @@ class TestRingInt:
         big3 = rint(40040)
         big4 = rint(20020)
 
-        assert big1 == big1
-        assert big2 == big2
-        assert big3 == big3
         assert big1 == big2
         assert big1 != big3
         assert big1 is big2

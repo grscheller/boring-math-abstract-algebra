@@ -237,7 +237,7 @@ from .semigroup import Semigroup, SemigroupElement
 
 __all__ = [
     'BaseSet',
-    'BasetElement',
+    'BaseElement',
     'Semigroup',
     'SemigroupElement',
     'Monoid',

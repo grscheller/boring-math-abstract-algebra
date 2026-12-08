@@ -41,7 +41,9 @@ Field
 
 from collections.abc import Callable, Hashable
 from typing import Self, cast
+
 from pythonic_fp.fptools.function import compose
+
 from .commutative_ring import CommutativeRing, CommutativeRingElement
 
 __all__ = ['Field', 'FieldElement']
@@ -51,7 +53,7 @@ class FieldElement[H: Hashable](CommutativeRingElement[H]):
     def __init__(
         self,
         rep: H,
-        algebra: 'Field[H]',
+        algebra: Field[H],
     ) -> None:
         super().__init__(rep, cast(CommutativeRing[H], algebra))
 
@@ -65,7 +67,7 @@ class FieldElement[H: Hashable](CommutativeRingElement[H]):
             :returns: A string meaningful to an end user.
 
         """
-        return f'FieldElement<{str(self._rep)}>'
+        return f'FieldElement<{self._rep!s}>'
 
     def __pow__(self, n: int) -> Self:
         """

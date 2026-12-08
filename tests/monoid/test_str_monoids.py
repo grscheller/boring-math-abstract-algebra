@@ -1,4 +1,4 @@
-# Copyright 2025 Geoffrey R. Scheller
+# Copyright 2025-2026 Geoffrey R. Scheller
 #
 # Licensed under the Apache License, Version 2.0 (the "License")
 # you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 
 import re
 from typing import Self
+
 from boring_math.abstract_algebra.algebras import Monoid
 
 ## First define infrastructure
@@ -58,16 +59,14 @@ class AB:
         return len(self._rep)
 
     def __str__(self) -> str:
-        return f"AB('{str(self._rep)}')"
+        return f"AB('{self._rep!s}')"
 
     def __eq__(self, right: object) -> bool:
         if not isinstance(right, type(self)):
             return NotImplemented
-        if self._rep == right._rep:
-            return True
-        return False
+        return self._rep == right._rep
 
-    def __mul__(self, right: Self) -> 'AB':
+    def __mul__(self, right: Self) -> AB:
         if len(self) > 0 and len(right) > 0 and self._rep[-1] == right._rep[0]:
             return AB(self._rep[0:-1]) * AB(right._rep[1:])
         return AB(self._rep + right._rep)

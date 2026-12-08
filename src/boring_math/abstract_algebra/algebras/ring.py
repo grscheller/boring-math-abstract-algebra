@@ -40,7 +40,9 @@ Ring
 
 from collections.abc import Callable, Hashable
 from typing import Self, cast
+
 from pythonic_fp.fptools.function import compose, partial
+
 from .abelian_group import AbelianGroup, AbelianGroupElement
 
 __all__ = ['Ring', 'RingElement']
@@ -50,7 +52,7 @@ class RingElement[H: Hashable](AbelianGroupElement[H]):
     def __init__(
         self,
         rep: H,
-        algebra: 'Ring[H]',
+        algebra: Ring[H],
     ) -> None:
         super().__init__(rep, cast(AbelianGroup[H], algebra))
 
@@ -64,7 +66,7 @@ class RingElement[H: Hashable](AbelianGroupElement[H]):
             :returns: A string meaningful to an end user.
 
         """
-        return f'RingElement<{str(self._rep)}>'
+        return f'RingElement<{self._rep!s}>'
 
     def __mul__(self, right: object) -> Self:
         """

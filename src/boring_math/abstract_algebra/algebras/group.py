@@ -37,7 +37,9 @@ Group
 
 from collections.abc import Callable, Hashable
 from typing import Self, cast
+
 from pythonic_fp.fptools.function import compose
+
 from .monoid import Monoid, MonoidElement
 
 __all__ = ['Group', 'GroupElement']
@@ -47,7 +49,7 @@ class GroupElement[H: Hashable](MonoidElement[H]):
     def __init__(
         self,
         rep: H,
-        algebra: 'Group[H]',
+        algebra: Group[H],
     ) -> None:
         super().__init__(rep, algebra)
 
@@ -61,7 +63,7 @@ class GroupElement[H: Hashable](MonoidElement[H]):
             :returns: A string meaningful to an end user.
 
         """
-        return f'GroupElement<{str(self._rep)}>'
+        return f'GroupElement<{self._rep!s}>'
 
     def __pow__(self, n: int) -> Self:
         """

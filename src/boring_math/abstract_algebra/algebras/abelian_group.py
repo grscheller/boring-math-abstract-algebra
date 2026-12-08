@@ -39,6 +39,7 @@ from collections.abc import Callable, Hashable
 from typing import Self, cast
 
 from pythonic_fp.fptools.function import compose
+
 from .commutative_monoid import CommutativeMonoid, CommutativeMonoidElement
 
 __all__ = ['AbelianGroup', 'AbelianGroupElement']
@@ -48,7 +49,7 @@ class AbelianGroupElement[H: Hashable](CommutativeMonoidElement[H]):
     def __init__(
         self,
         rep: H,
-        algebra: 'AbelianGroup[H]',
+        algebra: AbelianGroup[H],
     ) -> None:
         """
         .. admonition:: init
@@ -68,7 +69,7 @@ class AbelianGroupElement[H: Hashable](CommutativeMonoidElement[H]):
             :returns: A string meaningful to an end user.
 
         """
-        return f'AbelianGroupElement<{str(self._rep)}>'
+        return f'AbelianGroupElement<{self._rep!s}>'
 
     def __mul__(self, n: object) -> Self:
         """

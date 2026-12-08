@@ -1,4 +1,4 @@
-# Copyright 2025 Geoffrey R. Scheller
+# Copyright 2025-2026 Geoffrey R. Scheller
 #
 # Licensed under the Apache License, Version 2.0 (the "License")
 # you may not use this file except in compliance with the License.
@@ -13,6 +13,7 @@
 # limitations under the License.
 
 from typing import Self
+
 from boring_math.abstract_algebra.algebras import CommutativeMonoid
 
 ## First define infrastructure
@@ -30,16 +31,14 @@ class Tup53:
         return self._hash
 
     def __str__(self) -> str:
-        return f'Tup53({str(self._rep[0])}, {str(self._rep[1])})'
+        return f'Tup53({self._rep[0]!s}, {self._rep[1]!s})'
 
     def __eq__(self, right: object) -> bool:
         if not isinstance(right, type(self)):
             return NotImplemented
-        if self._rep == right._rep:
-            return True
-        return False
+        return self._rep == right._rep
 
-    def __add__(self, right: Self) -> 'Tup53':
+    def __add__(self, right: Self) -> Tup53:
         return Tup53(self._rep[0] + right._rep[0], self._rep[1] + right._rep[1])
 
 
@@ -86,11 +85,8 @@ a42 = alg(t42)
 
 class TestTup53:
     def test_wrapped_type(self) -> None:
-        t0_0 = Tup53(0, 0)
         t22_7 = Tup53(22, 7)
         t7_4 = Tup53(7, 4)
-        assert t0_0 == t0_0
-        assert t0_0 is t0_0
         assert t22_7 == t7_4
         assert t22_7 is not t7_4
 

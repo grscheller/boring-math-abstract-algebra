@@ -33,7 +33,9 @@ Semigroup
 
 from collections.abc import Callable, Hashable
 from typing import Self, cast
+
 from pythonic_fp.fptools.function import compose, partial
+
 from . import BaseSet, BaseElement
 
 __all__ = ['Semigroup', 'SemigroupElement']
@@ -43,7 +45,7 @@ class SemigroupElement[H: Hashable](BaseElement[H]):
     def __init__(
         self,
         rep: H,
-        algebra: 'Semigroup[H]',
+        algebra: Semigroup[H],
     ) -> None:
         super().__init__(rep, algebra)
 
@@ -57,7 +59,7 @@ class SemigroupElement[H: Hashable](BaseElement[H]):
             :returns: A string meaningful to an end user.
 
         """
-        return f'SemigroupElement<{str(self._rep)}>'
+        return f'SemigroupElement<{self._rep!s}>'
 
     def __mul__(self, right: object) -> Self:
         """

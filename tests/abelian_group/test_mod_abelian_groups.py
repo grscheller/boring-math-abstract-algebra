@@ -1,4 +1,4 @@
-# Copyright 2025 Geoffrey R. Scheller
+# Copyright 2025-2026 Geoffrey R. Scheller
 #
 # Licensed under the Apache License, Version 2.0 (the "License")
 # you may not use this file except in compliance with the License.
@@ -13,7 +13,9 @@
 # limitations under the License.
 
 from typing import Self
+
 from boring_math.number_theory import is_prime
+
 from boring_math.abstract_algebra.algebras import AbelianGroup
 
 ## First define infrastructure
@@ -45,11 +47,9 @@ class ModRep:
             return NotImplemented
         if self._mod != right._mod:
             return False
-        if self._num == right._num:
-            return True
-        return False
+        return self._num == right._num
 
-    def __add__(self, right: Self) -> 'ModRep':
+    def __add__(self, right: Self) -> ModRep:
         if (mod := self._mod) != (omod := right._mod):
             msg = f'The prime moduli differ, {mod} != {omod})'
             raise ValueError(msg)
@@ -154,21 +154,17 @@ K78 = bar7(k78)
 
 class TestModRep:
     def test_equality(self) -> None:
-        assert i50 == i50
         assert i52 != i50
         assert i53 == j53
         assert k71 != k77
-        assert k71 == k71
         assert k71 != j51
         assert K78 == K71
         assert K77 == K70
 
     def test_identity(self) -> None:
-        assert i50 is i50
         assert i52 is not i50
         assert i53 is not j53
         assert k71 is not k77
-        assert k71 is k71
         assert k71 is not j51
 
     def test_create(self) -> None:
@@ -179,7 +175,6 @@ class TestModRep:
 
 class TestGroupWithModRep:
     def test_equality(self) -> None:
-        assert I50 == I50
         assert I52 != I50
         assert I53 == J53
         assert J51 != K77
@@ -187,7 +182,6 @@ class TestGroupWithModRep:
         assert J51 != K71
 
     def test_identity(self) -> None:
-        assert I50 is I50
         assert I52 is not I50
         assert I53 is not J53
         assert I51 is not K77

@@ -35,6 +35,7 @@ Monoid
 
 from collections.abc import Callable, Hashable
 from typing import Self, cast
+
 from .semigroup import Semigroup, SemigroupElement
 
 __all__ = ['Monoid', 'MonoidElement']
@@ -44,7 +45,7 @@ class MonoidElement[H: Hashable](SemigroupElement[H]):
     def __init__(
         self,
         rep: H,
-        algebra: 'Monoid[H]',
+        algebra: Monoid[H],
     ) -> None:
         """
         .. admonition:: init
@@ -65,7 +66,7 @@ class MonoidElement[H: Hashable](SemigroupElement[H]):
             :returns: A string meaningful to an end user.
 
         """
-        return f'MonoidElement<{str(self._rep)}>'
+        return f'MonoidElement<{self._rep!s}>'
 
     def __pow__(self, n: int) -> Self:
         """

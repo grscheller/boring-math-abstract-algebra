@@ -1,4 +1,4 @@
-# Copyright 2025 Geoffrey R. Scheller
+# Copyright 2025-2026 Geoffrey R. Scheller
 #
 # Licensed under the Apache License, Version 2.0 (the "License")
 # you may not use this file except in compliance with the License.
@@ -71,26 +71,18 @@ class TestFieldMod7:
 
         zero = fmod7(0)
         one = fmod7(1)
-        two = fmod7(2)
         three = fmod7(3)
         four = fmod7(4)
-        five = fmod7(5)
         six = fmod7(6)
 
         neg_one = fmod7(-1)
         forty_two = fmod7(42)
 
-        assert zero == zero
-        assert one == one
-        assert five == five
         assert zero != one
         assert four != three
         assert six == neg_one
         assert forty_two == zero
 
-        assert zero is zero
-        assert two is two
-        assert five is five
         assert zero is not one
         assert four is not three
         vi = fmod7(6)

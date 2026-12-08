@@ -1,4 +1,4 @@
-# Copyright 2025 Geoffrey R. Scheller
+# Copyright 2025-2026 Geoffrey R. Scheller
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,10 +14,13 @@
 
 import numpy as np
 import numpy.typing as npt
-from boring_math.abstract_algebra.algebras import Semigroup
 from pythonic_fp.numpy.hashable_wrapped_ndarray import HWrapNDArrayNumber as HWrap
 
-type I32_2x2 = HWrap[npt.NDArray[np.int32]]
+from boring_math.abstract_algebra.algebras import Semigroup
+
+# TODO: needs a generic HWrapNDArrayNumber in pythonic-fp-numpy
+# type I32_2x2 = HWrap[npt.NDArray[np.int32]]
+type I32_2x2 = HWrap
 
 
 def matrix_mult(left: I32_2x2, right: I32_2x2) -> I32_2x2:
@@ -72,5 +75,5 @@ class Test_bool3:
         assert See is C
 
     def test_pow(self) -> None:
-        Eye**5 == Eye
-        Eye**5 is Eye
+        assert Eye**5 == Eye
+        assert Eye**5 is Eye

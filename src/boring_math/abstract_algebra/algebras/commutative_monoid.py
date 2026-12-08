@@ -36,6 +36,7 @@ Commutative Monoid
 
 from collections.abc import Callable, Hashable
 from typing import Self, cast
+
 from .commutative_semigroup import CommutativeSemigroup, CommutativeSemigroupElement
 
 __all__ = ['CommutativeMonoid', 'CommutativeMonoidElement']
@@ -45,7 +46,7 @@ class CommutativeMonoidElement[H: Hashable](CommutativeSemigroupElement[H]):
     def __init__(
         self,
         rep: H,
-        algebra: 'CommutativeMonoid[H]',
+        algebra: CommutativeMonoid[H],
     ) -> None:
         super().__init__(rep, algebra)
 
@@ -59,7 +60,7 @@ class CommutativeMonoidElement[H: Hashable](CommutativeSemigroupElement[H]):
             :returns: A string meaningful to an end user.
 
         """
-        return f'CommutativeMonoidElement<{str(self._rep)}>'
+        return f'CommutativeMonoidElement<{self._rep!s}>'
 
     def __mul__(self, n: object) -> Self:
         """

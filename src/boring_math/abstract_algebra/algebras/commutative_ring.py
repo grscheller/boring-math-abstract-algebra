@@ -36,6 +36,7 @@ Commutative Ring
 
 from collections.abc import Callable, Hashable
 from typing import cast
+
 from .ring import Ring, RingElement
 
 __all__ = ['CommutativeRing', 'CommutativeRingElement']
@@ -45,7 +46,7 @@ class CommutativeRingElement[H: Hashable](RingElement[H]):
     def __init__(
         self,
         rep: H,
-        algebra: 'CommutativeRing[H]',
+        algebra: CommutativeRing[H],
     ) -> None:
         super().__init__(rep, cast(Ring[H], algebra))
 
@@ -59,7 +60,7 @@ class CommutativeRingElement[H: Hashable](RingElement[H]):
             :returns: A string meaningful to an end user.
 
         """
-        return f'CommutativeRingElement<{str(self._rep)}>'
+        return f'CommutativeRingElement<{self._rep!s}>'
 
 
 class CommutativeRing[H: Hashable](Ring[H]):

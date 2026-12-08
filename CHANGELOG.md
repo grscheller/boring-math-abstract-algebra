@@ -14,6 +14,13 @@ See [Semantic Versioning 2.0.0](https://semver.org).
 
 ## Releases and Important Milestones
 
+### PyPI Released 5.1.1 - 2026-12-07
+
+Fixed typo.
+
+Also, Ruff more opinionated from a year ago. Typing updates
+from LSP feedback.
+
 ### PyPI Released 5.1.0 - 2026-12-07
 
 Two bugs fixed and test tests/elements/test_element_identity.py added to

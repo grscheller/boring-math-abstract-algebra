@@ -1,4 +1,4 @@
-# Copyright 2025 Geoffrey R. Scheller
+# Copyright 2025-2026 Geoffrey R. Scheller
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,10 +14,13 @@
 
 import numpy as np
 import numpy.typing as npt
-from boring_math.abstract_algebra.algebras import CommutativeSemigroup
 from pythonic_fp.numpy.hashable_wrapped_ndarray import HWrapNDArrayNumber as HWrap
 
-type I64_3x3 = HWrap[npt.NDArray[np.int64]]
+from boring_math.abstract_algebra.algebras import CommutativeSemigroup
+
+# TODO: needs a generic HWrapNDArrayNumber in pythonic-fp-numpy
+# type I64_3x3 = HWrap[npt.NDArray[np.int64]]
+type I64_3x3 = HWrap
 
 
 def matrix_add(left: I64_3x3, right: I64_3x3) -> I64_3x3:
@@ -73,7 +76,7 @@ class Test_bool3:
         assert See is C
 
     def test_mult(self) -> None:
-        Zero*5 == 5*Zero == Zero
-        Zero*5 is Zero
-        2*D + E*2 == (E+D)*2
-        2*E + D*2 is 2*(D+E)
+        assert Zero*5 == 5*Zero == Zero
+        assert Zero*5 is Zero
+        assert 2*D + E*2 == (E+D)*2
+        assert 2*E + D*2 is 2*(D+E)

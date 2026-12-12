@@ -13,14 +13,11 @@
 # limitations under the License.
 
 import numpy as np
-import numpy.typing as npt
 from pythonic_fp.numpy.hashable_wrapped_ndarray import HWrapNDArrayNumber as HWrap
 
 from boring_math.abstract_algebra.algebras import Semigroup
 
-# TODO: needs a generic HWrapNDArrayNumber in pythonic-fp-numpy
-# type I32_2x2 = HWrap[npt.NDArray[np.int32]]
-type I32_2x2 = HWrap
+type I32_2x2 = HWrap[np.int32]
 
 
 def matrix_mult(left: I32_2x2, right: I32_2x2) -> I32_2x2:

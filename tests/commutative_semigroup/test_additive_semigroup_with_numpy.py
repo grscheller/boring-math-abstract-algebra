@@ -13,14 +13,11 @@
 # limitations under the License.
 
 import numpy as np
-import numpy.typing as npt
 from pythonic_fp.numpy.hashable_wrapped_ndarray import HWrapNDArrayNumber as HWrap
 
 from boring_math.abstract_algebra.algebras import CommutativeSemigroup
 
-# TODO: needs a generic HWrapNDArrayNumber in pythonic-fp-numpy
-# type I64_3x3 = HWrap[npt.NDArray[np.int64]]
-type I64_3x3 = HWrap
+type I64_3x3 = HWrap[np.int64]
 
 
 def matrix_add(left: I64_3x3, right: I64_3x3) -> I64_3x3:

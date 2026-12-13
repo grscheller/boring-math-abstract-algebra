@@ -22,7 +22,7 @@ Ring
     Monoid under multiplication. The additive and multiplicative
     identities are denoted ``one`` and ``zero`` respectfully.
 
-    By convention ``one != zero``, otherwise the algebra consists
+    By convention ``one != zero``, otherwise the algebra would consist
     of just one unique element.
 
 .. important::

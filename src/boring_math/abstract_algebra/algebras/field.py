@@ -21,7 +21,7 @@ Field
     Mathematically a Field is a Commutative Ring all whose non-zero
     elements have multiplicative inverses.
 
-    By convention ``one != zero``, otherwise the algebra consists
+    By convention ``one != zero``, otherwise the algebra would consist
     of just one unique element.
 
     .. important::

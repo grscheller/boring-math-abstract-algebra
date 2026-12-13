@@ -36,7 +36,7 @@ from typing import Self, cast
 
 from pythonic_fp.fptools.function import compose, partial
 
-from . import BaseSet, BaseElement
+from . import BaseElement, BaseSet
 
 __all__ = ['CommutativeSemigroup', 'CommutativeSemigroupElement']
 

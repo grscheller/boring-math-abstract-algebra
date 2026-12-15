@@ -32,6 +32,7 @@ Commutative Semigroup
 """
 
 from collections.abc import Callable, Hashable
+from types import NotImplementedType
 from typing import Self, cast
 
 from pythonic_fp.fptools.function import compose, partial
@@ -93,7 +94,7 @@ class CommutativeSemigroupElement[H: Hashable](BaseElement[H]):
     def __radd__(self, left: Self) -> Self:
         """
         .. admonition:: radd
-                                
+
             When left side of addition does not know how to add right side.
 
             :param other: Left side of the addition.
@@ -106,7 +107,7 @@ class CommutativeSemigroupElement[H: Hashable](BaseElement[H]):
         msg = 'Left addition operand different type than right'
         raise TypeError(msg)
 
-    def __mul__(self, n: object) -> Self:
+    def __mul__(self, n: object) -> Self | NotImplementedType:
         """
         .. admonition:: mul
 
@@ -139,9 +140,11 @@ class CommutativeSemigroupElement[H: Hashable](BaseElement[H]):
             raise TypeError(msg)
         return NotImplemented
 
-    def __rmul__(self, n: int) -> Self:
-        """Repeatedly add an element to itself ``n > 0`` times."""
-        return self.__mul__(n)
+    def __rmul__(self, left: object) -> Self | NotImplementedType:
+        """``n * x`` for an int ``n``; same as ``x * n``."""
+        if isinstance(left, int):
+            return self.__mul__(left)
+        return NotImplemented
 
 
 class CommutativeSemigroup[H: Hashable](BaseSet[H]):

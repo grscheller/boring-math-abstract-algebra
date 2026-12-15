@@ -32,6 +32,7 @@ Semigroup
 """
 
 from collections.abc import Callable, Hashable
+from types import NotImplementedType
 from typing import Self, cast
 
 from pythonic_fp.fptools.function import compose, partial
@@ -92,23 +93,10 @@ class SemigroupElement[H: Hashable](BaseElement[H]):
         msg = 'Multiplications only defined between elements and ints.'
         raise TypeError(msg)
 
-    def __rmul__(self, left: object) -> Self:
-        """
-        .. admonition:: rmul
-
-            When left side of multiplication does not know how to
-            multiply right side.
-
-            :param left: Left side of the multiplication.
-            :returns: Never returns, otherwise ``left.__mul__(right)``
-                      would have worked.
-            :raises TypeError: When multiplying on left by an int.
-
-        """
+    def __rmul__(self, left: object) -> Self | NotImplementedType:
+        """``n * x`` for an int ``n``; same as ``x * n``."""
         if isinstance(left, int):
-            msg = 'Multiplication by an int not defined since addition not defined'
-            raise TypeError(msg)
-
+            return self.__mul__(left)
         return NotImplemented
 
     def __pow__(self, n: int) -> Self:

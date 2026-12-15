@@ -39,6 +39,7 @@ Ring
 """
 
 from collections.abc import Callable, Hashable
+from types import NotImplementedType
 from typing import Self, cast
 
 from pythonic_fp.fptools.function import compose, partial
@@ -68,7 +69,7 @@ class RingElement[H: Hashable](AbelianGroupElement[H]):
         """
         return f'RingElement<{self._rep!s}>'
 
-    def __mul__(self, right: object) -> Self:
+    def __mul__(self, right: object) -> Self | NotImplementedType:
         """
         .. admonition:: mul
 
@@ -101,23 +102,11 @@ class RingElement[H: Hashable](AbelianGroupElement[H]):
 
         return NotImplemented
 
-    def __rmul__(self, left: object) -> Self:
-        """
-        .. admonition:: rmul
-
-            Right multiplication for ``*`` operator.
-
-            :param left: Object ``left`` should be an int.
-            :returns: The sum of the element ``left`` times.
-            :raises TypeError: If object on left does not act
-                               on object on right
-
-        """
+    def __rmul__(self, left: object) -> Self | NotImplementedType:
+        """``n * x`` for an int ``n``; same as ``x * n``."""
         if isinstance(left, int):
             return self.__mul__(left)
-
-        msg = 'Object on left does not act on object on right.'
-        raise TypeError(msg)
+        return NotImplemented
 
     def __pow__(self, n: int) -> Self:
         """

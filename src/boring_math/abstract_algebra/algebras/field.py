@@ -40,6 +40,7 @@ Field
 """
 
 from collections.abc import Callable, Hashable
+from types import NotImplementedType
 from typing import Self, cast
 
 from pythonic_fp.fptools.function import compose
@@ -101,10 +102,11 @@ class FieldElement[H: Hashable](CommutativeRingElement[H]):
                 r, n = mult(r, r1), n + 1
             return cast(Self, algebra(r))
 
-    def __truediv__(self, right: Self) -> Self:
+    def __truediv__(self, right: object) -> Self | NotImplementedType:
         """Divide self by right."""
-        return self * right**(-1)
-
+        if isinstance(right, type(self)):
+            return self * right**-1
+        return NotImplemented
 
 class Field[H: Hashable](CommutativeRing[H]):
     def __init__(

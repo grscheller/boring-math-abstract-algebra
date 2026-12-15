@@ -228,6 +228,7 @@ class BaseSet[H: Hashable](ABC):
 # Import concrete implementations after abstract class definitions above
 from .abelian_group import AbelianGroup, AbelianGroupElement
 from .commutative_monoid import CommutativeMonoid, CommutativeMonoidElement
+from .commutative_ring import CommutativeRing, CommutativeRingElement
 from .commutative_semigroup import CommutativeSemigroup, CommutativeSemigroupElement
 from .field import Field, FieldElement
 from .group import Group, GroupElement
@@ -246,6 +247,8 @@ __all__ = [
     'GroupElement',
     'CommutativeSemigroup',
     'CommutativeSemigroupElement',
+    'CommutativeRing',
+    'CommutativeRingElement',
     'CommutativeMonoid',
     'CommutativeMonoidElement',
     'AbelianGroup',

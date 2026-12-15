@@ -36,6 +36,7 @@ Abelian Group
 """
 
 from collections.abc import Callable, Hashable
+from types import NotImplementedType
 from typing import Self, cast
 
 from pythonic_fp.fptools.function import compose
@@ -71,7 +72,7 @@ class AbelianGroupElement[H: Hashable](CommutativeMonoidElement[H]):
         """
         return f'AbelianGroupElement<{self._rep!s}>'
 
-    def __mul__(self, n: object) -> Self:
+    def __mul__(self, n: object) -> Self | NotImplementedType:
         """
         .. admonition:: mul
 
@@ -110,8 +111,11 @@ class AbelianGroupElement[H: Hashable](CommutativeMonoidElement[H]):
             raise TypeError(msg)
         return NotImplemented
 
-    def __rmul__(self, n: int) -> Self:
-        return self.__mul__(n)
+    def __rmul__(self, left: object) -> Self | NotImplementedType:
+        """``n * x`` for an int ``n``; same as ``x * n``."""
+        if isinstance(left, int):
+            return self.__mul__(left)
+        return NotImplemented
 
     def __neg__(self) -> Self:
         """

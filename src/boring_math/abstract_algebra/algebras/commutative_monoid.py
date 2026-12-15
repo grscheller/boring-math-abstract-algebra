@@ -35,6 +35,7 @@ Commutative Monoid
 """
 
 from collections.abc import Callable, Hashable
+from types import NotImplementedType
 from typing import Self, cast
 
 from .commutative_semigroup import CommutativeSemigroup, CommutativeSemigroupElement
@@ -62,7 +63,7 @@ class CommutativeMonoidElement[H: Hashable](CommutativeSemigroupElement[H]):
         """
         return f'CommutativeMonoidElement<{self._rep!s}>'
 
-    def __mul__(self, n: object) -> Self:
+    def __mul__(self, n: object) -> Self | NotImplementedType:
         """
         .. admonition:: mul
 
@@ -93,12 +94,14 @@ class CommutativeMonoidElement[H: Hashable](CommutativeSemigroupElement[H]):
             raise ValueError(msg)
         if isinstance(n, type(self)):
             msg = 'Element multiplication not defined on algebra'
-            raise ValueError(msg)
+            raise TypeError(msg)
         return NotImplemented
 
-    def __rmul__(self, n: int) -> Self:
-        """Repeatedly add an element to itself ``n > 0`` times."""
-        return self.__mul__(n)
+    def __rmul__(self, left: object) -> Self | NotImplementedType:
+        """``n * x`` for an int ``n``; same as ``x * n``."""
+        if isinstance(left, int):
+            return self.__mul__(left)
+        return NotImplemented
 
 
 class CommutativeMonoid[H: Hashable](CommutativeSemigroup[H]):

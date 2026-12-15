@@ -62,16 +62,18 @@ class SemigroupElement[H: Hashable](BaseElement[H]):
         """
         return f'SemigroupElement<{self._rep!s}>'
 
-    def __mul__(self, right: object) -> Self:
+    def __mul__(self, right: object) -> Self | NotImplementedType:
         """
         .. admonition:: mul
 
-            Multiply two elements of the same concrete algebra together.
+            Raising element to a positive integer power is the same as
+            repeated multiplication.
 
-            :param right: An element within the same concrete algebra or a right action.
-            :returns: The product ``self * right`` otherwise ``NotImplemented``.
-            :raises ValueError: If ``self`` and ``right`` are same type but
-                                different concrete algebras.
+            :param right: The object acting on the right.
+            :returns: The product if it exists.
+            :raises ValueError: When right not multiplicative on the algebra's elements.
+            :raises ValueError: If algebra does not have a mult attribute.
+            :raises ValueError: When right is an int since addition not defined.
 
         """
         if isinstance(right, type(self)):
@@ -87,11 +89,9 @@ class SemigroupElement[H: Hashable](BaseElement[H]):
                 raise ValueError(msg)
 
         if isinstance(right, int):
-            msg = 'Multiplication by an int on right not defined since addition not defined'
+            msg = 'Multiplication by an int not defined since addition not defined'
             raise TypeError(msg)
-
-        msg = 'Multiplications only defined between elements and ints.'
-        raise TypeError(msg)
+        return NotImplemented
 
     def __rmul__(self, left: object) -> Self | NotImplementedType:
         """``n * x`` for an int ``n``; same as ``x * n``."""
@@ -125,7 +125,6 @@ class SemigroupElement[H: Hashable](BaseElement[H]):
 
 
 class Semigroup[H: Hashable](BaseSet[H]):
-
     def __init__(
         self,
         mult: Callable[[H, H], H],
@@ -140,7 +139,9 @@ class Semigroup[H: Hashable](BaseSet[H]):
 
         """
         super().__init__(narrow=narrow)
-        self._mult = lambda left, right: compose(partial(mult, left), self._narrow)(right)
+        self._mult = lambda left, right: compose(partial(mult, left), self._narrow)(
+            right
+        )
 
     def __call__(self, rep: H) -> SemigroupElement[H]:
         """
@@ -155,6 +156,7 @@ class Semigroup[H: Hashable](BaseSet[H]):
         return cast(
             SemigroupElement[H],
             self._elements.setdefault(
-                rep, SemigroupElement(rep, self),
+                rep,
+                SemigroupElement(rep, self),
             ),
         )

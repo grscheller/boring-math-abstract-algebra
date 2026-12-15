@@ -108,6 +108,7 @@ class FieldElement[H: Hashable](CommutativeRingElement[H]):
             return self * right**-1
         return NotImplemented
 
+
 class Field[H: Hashable](CommutativeRing[H]):
     def __init__(
         self,

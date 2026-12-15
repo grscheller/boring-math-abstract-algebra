@@ -66,8 +66,8 @@ class CommutativeRingElement[H: Hashable](RingElement[H]):
 class CommutativeRing[H: Hashable](Ring[H]):
     def __init__(
         self,
-        mult: Callable[[H, H], H],
         add: Callable[[H, H], H],
+        mult: Callable[[H, H], H],
         one: H,
         zero: H,
         negate: Callable[[H], H],
@@ -76,8 +76,8 @@ class CommutativeRing[H: Hashable](Ring[H]):
         """
         .. admonition:: init
 
-            :param mult: Closed associative function reps.
             :param add: Closed commutative and associative function reps.
+            :param mult: Closed associative function reps.
             :param one: Representation for multiplicative identity.
             :param zero: Representation for additive identity.
             :param negate: Function mapping element representation to the

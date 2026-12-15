@@ -155,10 +155,10 @@ class BaseElement[H: Hashable](ABC):
         """
         return hash(self._rep)
 
-    def __add__(self, right: Self) -> Self | NotImplementedType:
+    def __add__(self, right: object) -> Self | NotImplementedType:
         return NotImplemented
 
-    def __mul__(self, right: int | Self) -> Self | NotImplementedType:
+    def __mul__(self, right: object) -> Self | NotImplementedType:
         return NotImplemented
 
     def __pow__(self, n: int) -> Self | NotImplementedType:
@@ -168,10 +168,10 @@ class BaseElement[H: Hashable](ABC):
         msg = 'Negation not defined on the algebra'
         raise TypeError(msg)
 
-    def __sub__(self, right: Self) -> Self | NotImplementedType:
+    def __sub__(self, right: object) -> Self | NotImplementedType:
         return NotImplemented
 
-    def __truediv__(self, right: Self) -> Self | NotImplementedType:
+    def __truediv__(self, right: object) -> Self | NotImplementedType:
         return NotImplemented
 
 

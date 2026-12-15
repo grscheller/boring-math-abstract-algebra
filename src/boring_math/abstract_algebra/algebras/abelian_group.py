@@ -130,11 +130,10 @@ class AbelianGroupElement[H: Hashable](CommutativeMonoidElement[H]):
             raise ValueError('Algebra addition not negatable')
         return cast(Self, algebra(negate(self())))
 
-    def __sub__(self, right: Self) -> Self:
-        if not isinstance(right, type(self)):
-            msg = 'Subtraction defined only between elements of the algebra'
-            raise TypeError(msg)
-        return self + (-right)
+    def __sub__(self, right: object) -> Self | NotImplementedType:
+        if isinstance(right, type(self)):
+            return self + (-right)
+        return NotImplemented
 
 
 class AbelianGroup[H: Hashable](CommutativeMonoid[H]):

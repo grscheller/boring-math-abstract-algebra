@@ -62,18 +62,17 @@ class CommutativeSemigroupElement[H: Hashable](BaseElement[H]):
         """
         return f'CommutativeSemigroupElement<{self._rep!s}>'
 
-    def __add__(self, right: Self) -> Self:
+    def __add__(self, right: object) -> Self | NotImplementedType:
         """
         .. admonition:: add
 
             Add two elements of the same concrete algebra together.
 
-            :param other: Another element within the same algebra.
-            :returns: The sum ``self + other``.
-            :raises ValueError: If ``self`` and ``other`` are same type but
+            :param right: Another element within the same algebra.
+            :returns: The sum ``self + right``, otherwise ``NotImplemented``.
+            :raises ValueError: If ``self`` and ``right`` are same type but
                                 different concrete algebras.
-            :raises TypeError: If Addition not defined on the algebra of the elements.
-            :raises TypeError: If ``self`` and ``right`` are different types.
+            :raises TypeError: If addition not defined on the algebra of the elements.
 
         """
         if isinstance(right, type(self)):
@@ -87,25 +86,7 @@ class CommutativeSemigroupElement[H: Hashable](BaseElement[H]):
             else:
                 msg = 'Addition must be between elements of the same concrete algebra'
                 raise ValueError(msg)
-
-        msg = 'Right side of addition wrong type'
-        raise TypeError(msg)
-
-    def __radd__(self, left: Self) -> Self:
-        """
-        .. admonition:: radd
-
-            When left side of addition does not know how to add right side.
-
-            :param other: Left side of the addition.
-            :returns: Never returns, otherwise ``left.__add__(right)``
-                      would have worked.
-            :raises TypeError: When right side does not know how to
-                               add the left side to itself.
-
-        """
-        msg = 'Left addition operand different type than right'
-        raise TypeError(msg)
+        return NotImplemented
 
     def __mul__(self, n: object) -> Self | NotImplementedType:
         """

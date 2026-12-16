@@ -14,6 +14,40 @@ See [Semantic Versioning 2.0.0](https://semver.org).
 
 ## Releases and Important Milestones
 
+### PyPI Released 5.2.0 - 2026-12-TBA
+
+Worked on
+
+- NotImplemented operator protocol
+- CommutativeRing exports
+- Documentation improvements
+- Claude Opus 5.0 docstring code review
+
+#### Return NotImplemented for unsupported + and - operands
+
+    CommutativeSemigroupElement.__add__ and AbelianGroupElement.__sub__
+    now accept right: object and return NotImplemented for operands they
+    don't handle; removed __radd__, Python's default TypeError suffices.
+    BaseElement operator stubs take right: object to match overrides.
+    GroupElement.__pow__ negative powers now loop on reps, like
+    FieldElement.__pow__, removing a Self | NotImplementedType mismatch.
+
+
+#### Code clean
+    
+    - SemigroupElement.__mul__ no longer ends with a raise
+    - Ring and CommutativeRing now take their arguments in the same order
+    
+    TODO: On next major release, make Field arg order consistent with rest.
+
+
+#### Minor docstring improvement for four algebras modules
+    
+    - commutative_semigroup.py
+    - fields.py
+    - ring.py
+    - semigroup.py
+
 ### PyPI Released 5.1.1 - 2026-12-07
 
 Fixed typo.

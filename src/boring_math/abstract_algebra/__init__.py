@@ -26,22 +26,23 @@ Abstract algebra Library
     system unique up to isomorphism, or a concrete representation of
     such a system.
 
+    .. note::
+
+        The separation of elements from the algebraic structures they
+        belong to, and of substructures as subsets of an ambient
+        structure, follows a long tradition in computer algebra systems,
+        including Axiom/FriCAS, Magma, GAP and SageMath. This library's
+        implementation is independent of these efforts.
+
 .. admonition:: Future Directions
 
-    TODO: Make separate PyPI Boring Math projects for
+    TODO: Consider adding Python modules for
 
-    - for groups
-
-      - group actions on sets
-      - Sylow tools
-
-    - for rings
-
-      - modules
-
-    - for fields
-
-      - Galois tools
+    - modules over rings (add to algebras)
+    - group actions on sets (top level module)
+    - laws for algebras (top level module)
+    - Sylow tools for groups (top level module)
+    - Galois tools for fields (top level module)
 
 """
 

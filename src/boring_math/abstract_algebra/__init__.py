@@ -24,19 +24,23 @@ Abstract algebra Library
 
     The term "algebra" will be used loosely to mean either an abstract
     system unique up to isomorphism, or a concrete representation of
-    such a system.
+        such a system. Each element of the algebra knows o which algebra
+        it belongs.
+
+.. admonition:: Future Directions
+
+    **TODO:** The current objective of the 5.x series is to enable the
+    elements of the algebra to be reused for sub-algebras of the algebra.
 
     .. note::
 
         The separation of elements from the algebraic structures they
-        belong to, and of substructures as subsets of an ambient
-        structure, follows a long tradition in computer algebra systems,
-        including Axiom/FriCAS, Magma, GAP and SageMath. This library's
+        belong to for reuse in sub-algebras of an ambient algebra,
+        follows a long tradition in computer algebra systems, including
+        Axiom/FriCAS, Magma, GAP and SageMath. This library's
         implementation is independent of these efforts.
 
-.. admonition:: Future Directions
-
-    TODO: Consider adding Python modules for
+    **TODO:** In future releases, consider adding Python modules for
 
     - modules over rings (add to algebras)
     - group actions on sets (top level module)

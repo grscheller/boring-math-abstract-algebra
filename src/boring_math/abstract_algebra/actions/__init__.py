@@ -18,7 +18,7 @@ Actions
 
 .. admonition:: Group actions
 
-    Stub for a module for group actions over sets. Most of the time
+    Stub for a module for group actions on sets. Most of the time
     these "sets" will be "algebras".
 
 """

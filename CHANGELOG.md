@@ -14,7 +14,7 @@ See [Semantic Versioning 2.0.0](https://semver.org).
 
 ## Releases and Important Milestones
 
-### PyPI Released 5.2.0 - 2026-12-TBA
+### PyPI Released 5.2.0 - 2026-12-18
 
 Worked on
 

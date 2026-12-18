@@ -72,9 +72,9 @@ Infrastructure to Represent Abstract Algebras
 
     - **BaseSet:** Abstract base class for algebras.
     - **BaseElement:** Abstract base class for elements of algebras.
-    - **NaturalMapping:** Protocol for the algebra's dict of elements. It
-      can be read, and only extended with ``setdefault``, so entries are
-      added but never changed or removed. A ``dict`` satisfies it.
+    - **NaturalMapping:** Protocol for the algebra's dict of elements.
+      It supports read access, and its only method for adding entries
+      is ``setdefault``. A ``dict`` satisfies it.
 
 """
 
@@ -90,10 +90,9 @@ class NaturalMapping[K: Hashable, V](Sized, Iterable[K], Container[K], Protocol)
     .. admonition:: natural mapping
 
         Protocol for the algebra's dict of elements. Like
-        ``collections.abc.Mapping`` it supports read access, and its
-        only method for adding entries is ``setdefault``, so through
+        ``collections.abc.Mapping`` it supports read access. Its
+        only method for adding entries is ``setdefault``. Through
         this interface entries are added but never changed or removed.
-        A ``dict`` satisfies it.
 
         .. note::
 
@@ -102,10 +101,16 @@ class NaturalMapping[K: Hashable, V](Sized, Iterable[K], Container[K], Protocol)
             is added once, keyed by its narrowed ``rep``, and never
             replaced.
 
+        .. tip::
+
+            A ``dict`` satisfies this interface. Type checkers flag
+            any attempt to change a mapping typed as ``NaturalMapping``
+            other than through ``setdefault``.
+
     """
 
-    def __getitem__(self, key: K) -> V: ...
-    def setdefault(self, key: K, default: V) -> V: ...
+    def __getitem__(self, key: K, /) -> V: ...
+    def setdefault(self, key: K, default: V, /) -> V: ...
 
 
 class BaseElement[H: Hashable](ABC):

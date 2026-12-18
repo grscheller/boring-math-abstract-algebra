@@ -128,7 +128,7 @@ class FieldElement[H: Hashable](CommutativeRingElement[H]):
             .. note::
 
                 Division by ``zero`` calls the user supplied ``invert`` on
-                ``zero``. Whatever it raises propagates.
+                ``zero``. Whatever it raises is propagated.
 
         """
         if isinstance(right, type(self)):

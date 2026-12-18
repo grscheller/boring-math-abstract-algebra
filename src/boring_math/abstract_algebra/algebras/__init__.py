@@ -22,7 +22,7 @@ Infrastructure to Represent Abstract Algebras
     of closed n-ary operators
 
     - Usually 1 or 2 binary operations.
-    - One or two, possibly partial functions, for inverses.
+    - Zero, one, or two possibly partial functions for inverses.
     - Nullary functions for designated special elements like Zero or One.
 
     **Element:**
@@ -40,18 +40,14 @@ Infrastructure to Represent Abstract Algebras
     - The dict is "quasi-immutable", elements are added in a "natural"
       uniquely deterministic way.
     - Contain user supplied functions and attributes implementing the algebra.
-    - Supplied functions take ``rep`` parameters and return ``ref`` values.
-    - Supplied attributes are ``rep`` valued.
     - An optional many-to-one function ``narrow: rep -> rep`` to "narrow"
       the ``rep`` to a subset of its type.
 
     The idea is that
 
     - An element knows the top level concrete algebra to which it belongs.
-    - An element can be used in a sub-algebra of the concrete algebra to
-      which it belongs.
     - Each element wraps a hashable representation, called a ``rep``.
-    - There is a one-to-one correspondence between ``rep`` values and elements.
+    - One-to-one correspondence between elements and narrowed ``rep`` values.
     - Algebra operations act on the elements themselves, not on their reps.
     - Algebras know how to manipulate the representations of their elements.
 

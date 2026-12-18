@@ -24,8 +24,8 @@ Abstract algebra Library
 
     The term "algebra" will be used loosely to mean either an abstract
     system unique up to isomorphism, or a concrete representation of
-        such a system. Each element of the algebra knows o which algebra
-        it belongs.
+    such a system. Each element of the algebra knows to which algebra
+    it belongs.
 
 .. admonition:: Future Directions
 
@@ -35,7 +35,7 @@ Abstract algebra Library
     .. note::
 
         The separation of elements from the algebraic structures they
-        belong to for reuse in sub-algebras of an ambient algebra,
+        belong to for reuse in sub-algebras of an ambient algebra
         follows a long tradition in computer algebra systems, including
         Axiom/FriCAS, Magma, GAP and SageMath. This library's
         implementation is independent of these efforts.

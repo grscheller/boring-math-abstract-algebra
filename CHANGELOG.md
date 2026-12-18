@@ -25,28 +25,28 @@ Worked on
 
 #### Return NotImplemented for unsupported + and - operands
 
-    CommutativeSemigroupElement.__add__ and AbelianGroupElement.__sub__
-    now accept right: object and return NotImplemented for operands they
-    don't handle; removed __radd__, Python's default TypeError suffices.
-    BaseElement operator stubs take right: object to match overrides.
-    GroupElement.__pow__ negative powers now loop on reps, like
-    FieldElement.__pow__, removing a Self | NotImplementedType mismatch.
+CommutativeSemigroupElement.__add__ and AbelianGroupElement.__sub__
+now accept right: object and return NotImplemented for operands they
+don't handle; removed __radd__, Python's default TypeError suffices.
+BaseElement operator stubs take right: object to match overrides.
+GroupElement.__pow__ negative powers now loop on reps, like
+FieldElement.__pow__, removing a Self | NotImplementedType mismatch.
 
 
 #### Code clean
     
-    - SemigroupElement.__mul__ no longer ends with a raise
-    - Ring and CommutativeRing now take their arguments in the same order
+- SemigroupElement.__mul__ no longer ends with a raise
+- Ring and CommutativeRing now take their arguments in the same order
     
-    TODO: On next major release, make Field arg order consistent with rest.
+TODO: On next major release, make Field arg order consistent with rest.
 
 
 #### Minor docstring improvement for four algebras modules
     
-    - commutative_semigroup.py
-    - fields.py
-    - ring.py
-    - semigroup.py
+- commutative_semigroup.py
+- fields.py
+- ring.py
+- semigroup.py
 
 ### PyPI Released 5.1.1 - 2026-12-07
 

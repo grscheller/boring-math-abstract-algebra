@@ -19,7 +19,9 @@ Abelian Group
 .. admonition:: Abelian Group
 
     Mathematically an Abelian Group is a Commutative Monoid ``G`` all of
-    whose elements have additive inverses.
+    whose elements have additive inverses,
+
+    ``(∀g ∈ G)(∃h ∈ G)(g+h = 0)``, where ``0`` is the identity.
 
     .. note::
 
@@ -29,13 +31,14 @@ Abelian Group
 
         **Contract:** AbelianGroup initializer parameters must have
 
-        - **add** closed, associative and commutative on reps
-        - **zero** additive identity on reps, ``rep.add(zero) == rep == zero.add(rep)``
-        - **negate** must me idempotent: ``neg(neg(rep)) == rep``
+        - **add** closed, commutative and associative on reps
+        - **zero** an identity on reps, ``add(rep, zero) == rep``
+        - **negate** gives additive inverses, ``add(rep, negate(rep)) == zero``
 
 """
 
 from collections.abc import Callable, Hashable
+from types import NotImplementedType
 from typing import Self, cast
 
 from pythonic_fp.fptools.function import compose
@@ -54,8 +57,10 @@ class AbelianGroupElement[H: Hashable](CommutativeMonoidElement[H]):
         """
         .. admonition:: init
 
-            :param rep: Coset element to be narrowed.
-            :param algebra: Abelian group to which element belongs.
+            :param rep: Representation, narrowed by the group to the
+                        element's canonical ``rep``.
+            :param algebra: Abelian group to which the element belongs.
+
         """
         super().__init__(rep, algebra)
 
@@ -71,22 +76,22 @@ class AbelianGroupElement[H: Hashable](CommutativeMonoidElement[H]):
         """
         return f'AbelianGroupElement<{self._rep!s}>'
 
-    def __mul__(self, n: object) -> Self:
+    def __mul__(self, n: object) -> Self | NotImplementedType:
         """
         .. admonition:: mul
 
-            Repeatedly add an element to itself ``n >= 0`` times.
+            Integer multiple of the element. For ``n >= 0`` the sum of
+            ``n`` copies of the element, for ``n < 0`` the sum of ``-n``
+            copies of its negative.
 
-            :param n: Object, usually an ``int`` or action.
-            :returns: If n: int then self, or its negative, added n
-                      times, else NotImplemented.
-            :raises ValueError: When n <= 0.
-            :raises ValueError: If self and other are same type but
-                                different concrete algebras.
-            :raises TypeError: If an add method was not defined on the algebra.
-            :raises TypeError: If algebra does not have an additive identity.
-            :raises TypeError: Element multiplication attempted but algebra
-                               is not multiplicative.
+            :param n: An integer.
+            :returns: The integer multiple ``n*self``, ``zero`` when ``n == 0``,
+                      otherwise ``NotImplemented``.
+            :raises TypeError: If the algebra lacks an addition method or an
+                               additive identity.
+            :raises ValueError: If ``n < 0`` and the algebra lacks negation.
+            :raises TypeError: If ``n`` is an element of the algebra, since
+                               element multiplication is not defined.
 
         """
         if isinstance(n, int):
@@ -110,8 +115,11 @@ class AbelianGroupElement[H: Hashable](CommutativeMonoidElement[H]):
             raise TypeError(msg)
         return NotImplemented
 
-    def __rmul__(self, n: int) -> Self:
-        return self.__mul__(n)
+    def __rmul__(self, left: object) -> Self | NotImplementedType:
+        """``n * x`` for an int ``n``; same as ``x * n``."""
+        if isinstance(left, int):
+            return self.__mul__(left)
+        return NotImplemented
 
     def __neg__(self) -> Self:
         """
@@ -126,11 +134,22 @@ class AbelianGroupElement[H: Hashable](CommutativeMonoidElement[H]):
             raise ValueError('Algebra addition not negatable')
         return cast(Self, algebra(negate(self())))
 
-    def __sub__(self, right: Self) -> Self:
-        if not isinstance(right, type(self)):
-            msg = 'Subtraction defined only between elements of the algebra'
-            raise TypeError(msg)
-        return self + (-right)
+    def __sub__(self, right: object) -> Self | NotImplementedType:
+        """
+        .. admonition:: sub
+
+            Subtract an element of the same concrete algebra,
+            ``self + (-right)``.
+
+            :param right: Another element of the same concrete algebra.
+            :returns: The difference, otherwise ``NotImplemented``.
+            :raises ValueError: If ``right`` is an element of a different
+                                concrete algebra of the same type.
+
+        """
+        if isinstance(right, type(self)):
+            return self + (-right)
+        return NotImplemented
 
 
 class AbelianGroup[H: Hashable](CommutativeMonoid[H]):
@@ -148,8 +167,8 @@ class AbelianGroup[H: Hashable](CommutativeMonoid[H]):
             :param zero: Representation for additive identity.
             :param negate: Function mapping element representation to the
                            representation of corresponding negated element.
-            :param narrow: Narrow the rep type, many-to-one function. Like
-                           choosing an element from a particular group coset.
+            :param narrow: Optional many-to-one function choosing the canonical
+                           ``rep`` of each element, like a representative of a coset.
 
         """
         super().__init__(add=add, zero=zero, narrow=narrow)
@@ -159,11 +178,11 @@ class AbelianGroup[H: Hashable](CommutativeMonoid[H]):
         """
         .. admonition:: call
 
-            Add the unique element to the abelian group with the
-            given, perhaps narrowed, rep.
+            Return the unique element of the abelian group with the given ``rep``,
+            after narrowing, adding it to the abelian group if not already present.
 
-            :param rep: Representation to add if not already present.
-            :returns: The unique element with that representation.
+            :param rep: Representation of the element.
+            :returns: The unique element with that narrowed representation.
 
         """
         rep = self._narrow(rep)

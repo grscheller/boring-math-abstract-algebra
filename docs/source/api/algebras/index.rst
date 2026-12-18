@@ -1,10 +1,8 @@
 algebras
 ========
 
-.. admonition:: Abstract Algebras Representations 
-    
-    Infrastructure for implementing concrete representations for
-    abstract algebras of various types.
+.. automodule:: boring_math.abstract_algebra.algebras
+    :no-members:
 
 Protocols
 ---------

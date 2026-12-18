@@ -23,13 +23,14 @@ Infrastructure to Represent Abstract Algebras
 
     - Usually 1 or 2 binary operations.
     - Zero, one, or two possibly partial functions for inverses.
-    - And nullary functions for designated elements.
+    - Nullary functions for designated special elements like zero or one.
 
     **Element:**
 
     - Elements know the concrete algebra to which they belong.
-    - Each element wraps a hashable immutable representation, called a ``rep``.
-    - Binary operations like ``*`` and ``+`` can act on elements, not on
+    - Each element wraps a hashable immutable representation,
+      called a ``rep``.
+    - Binary operations like ``*`` and ``+`` act on elements, not on
       their representations.
 
     **Algebra:**
@@ -38,25 +39,42 @@ Infrastructure to Represent Abstract Algebras
     - Can be used with potentially infinite or continuous algebras.
     - The dict is "quasi-immutable", elements are added in a "natural"
       uniquely deterministic way.
-    - Contain user supplied functions and attributes implementing the algebra.
-    - Supplied functions take ``rep`` parameters and return ``ref`` values.
-    - Supplied attributes are ``rep`` valued.
-    - An optional many-to-one function ``narrow: rep -> rep`` to "narrow" the ``rep``
-      to a subset of its type.
+    - Contains user supplied functions and attributes implementing the algebra.
+    - An optional many-to-one function ``narrow: rep -> rep`` to "narrow"
+      the ``rep`` to a subset of its type.
+
+    .. important::
+
+        **Contract:** an optional ``narrow`` function must
+
+        - be idempotent, ``narrow(narrow(rep)) == narrow(rep)``
+        - respect every supplied operation, for example
+          ``narrow(add(a, b)) == narrow(add(narrow(a), narrow(b)))``,
+          and likewise for ``mult``, ``negate`` and ``invert``
+
+        Then results do not depend on which ``rep`` was used for an
+        element. Reduction modulo ``n`` satisfies both conditions.
+        Equalities in the contracts of the individual algebras are
+        between narrowed reps.
 
     The idea is that
 
-    - An element knows the concrete algebra to which it belongs.
+    - An element knows the top level concrete algebra to which it belongs.
     - Each element wraps a hashable representation, called a ``rep``.
-    - There is a one-to-one correspondence between ``rep`` values and elements.
-    - Algebra operations act on the elements themselves, not on the reps.
+    - One-to-one correspondence between elements and narrowed ``rep`` values.
+    - Algebra operations act on the elements themselves, not on their reps.
     - Algebras know how to manipulate the representations of their elements.
+
+      - Supplied functions take ``rep`` parameters and return ``rep`` values.
+      - Supplied attributes are ``rep`` valued.
 
     **Implementation Details**
 
-    - **NaturalMapping** slightly less restrictive version of collections/abc.Mapping.
     - **BaseSet:** Abstract base class for algebras.
     - **BaseElement:** Abstract base class for elements of algebras.
+    - **NaturalMapping:** Protocol for the algebra's dict of elements.
+      It supports read access, and its only method for adding entries
+      is ``setdefault``. A ``dict`` satisfies it.
 
 """
 
@@ -71,14 +89,28 @@ class NaturalMapping[K: Hashable, V](Sized, Iterable[K], Container[K], Protocol)
     """
     .. admonition:: natural mapping
 
-        Similar to the collections/abc.Mapping protocol, NaturalMapping
-        supports read-only access to dict-like objects which can be
-        extended in a "natural" deterministic way.
+        Protocol for the algebra's dict of elements. Like
+        ``collections.abc.Mapping`` it supports read access. Its
+        only method for adding entries is ``setdefault``. Through
+        this interface entries are added but never changed or removed.
+
+        .. note::
+
+            The idea behind this protocol is to allow dict-like objects
+            to be extended in a "natural" deterministic way. An element
+            is added once, keyed by its narrowed ``rep``, and never
+            replaced.
+
+        .. tip::
+
+            A ``dict`` satisfies this interface. Type checkers flag
+            any attempt to change a mapping typed as ``NaturalMapping``
+            other than through ``setdefault``.
 
     """
 
-    def __getitem__(self, key: K) -> V: ...
-    def setdefault(self, key: K, default: V) -> V: ...
+    def __getitem__(self, key: K, /) -> V: ...
+    def setdefault(self, key: K, default: V, /) -> V: ...
 
 
 class BaseElement[H: Hashable](ABC):
@@ -90,8 +122,9 @@ class BaseElement[H: Hashable](ABC):
         """
         .. admonition:: abstract base class for algebra element
 
-            :param rep: Coset element to be narrowed to a representative.
-            :param algebra: Algebra to which element belongs
+            :param rep: Representation, narrowed by the algebra to the
+                        element's canonical ``rep``.
+            :param algebra: Algebra to which the element belongs.
 
         """
         self._rep = algebra._narrow(rep)
@@ -125,11 +158,10 @@ class BaseElement[H: Hashable](ABC):
 
             .. warning::
 
-                Elements not necessarily from the same algebra.
+                Elements from different algebras can compare equal.
 
                 Also, any sort of difference in rep narrowing is not
                 taken into consideration.
-
 
         """
         if not isinstance(right, type(self)):
@@ -155,10 +187,10 @@ class BaseElement[H: Hashable](ABC):
         """
         return hash(self._rep)
 
-    def __add__(self, right: Self) -> Self | NotImplementedType:
+    def __add__(self, right: object) -> Self | NotImplementedType:
         return NotImplemented
 
-    def __mul__(self, right: int | Self) -> Self | NotImplementedType:
+    def __mul__(self, right: object) -> Self | NotImplementedType:
         return NotImplemented
 
     def __pow__(self, n: int) -> Self | NotImplementedType:
@@ -168,10 +200,10 @@ class BaseElement[H: Hashable](ABC):
         msg = 'Negation not defined on the algebra'
         raise TypeError(msg)
 
-    def __sub__(self, right: Self) -> Self | NotImplementedType:
+    def __sub__(self, right: object) -> Self | NotImplementedType:
         return NotImplemented
 
-    def __truediv__(self, right: Self) -> Self | NotImplementedType:
+    def __truediv__(self, right: object) -> Self | NotImplementedType:
         return NotImplemented
 
 
@@ -215,11 +247,13 @@ class BaseSet[H: Hashable](ABC):
 
     def narrow_rep_type(self, rep: H) -> H:
         """
-        .. admonition:: Narrow the rep with a concrete algebra's
-                        many-to-one "narrowing" function.
+        .. admonition:: narrow rep
 
-            :param rep: Hashable value of type H.
-            :returns: The narrowed coset representative.
+            Narrow a ``rep`` with the algebra's many-to-one narrowing
+            function.
+
+            :param rep: Hashable value of type ``H``.
+            :returns: The canonical narrowed ``rep``.
 
         """
         return self._narrow(rep)
@@ -228,6 +262,7 @@ class BaseSet[H: Hashable](ABC):
 # Import concrete implementations after abstract class definitions above
 from .abelian_group import AbelianGroup, AbelianGroupElement
 from .commutative_monoid import CommutativeMonoid, CommutativeMonoidElement
+from .commutative_ring import CommutativeRing, CommutativeRingElement
 from .commutative_semigroup import CommutativeSemigroup, CommutativeSemigroupElement
 from .field import Field, FieldElement
 from .group import Group, GroupElement
@@ -246,6 +281,8 @@ __all__ = [
     'GroupElement',
     'CommutativeSemigroup',
     'CommutativeSemigroupElement',
+    'CommutativeRing',
+    'CommutativeRingElement',
     'CommutativeMonoid',
     'CommutativeMonoidElement',
     'AbelianGroup',

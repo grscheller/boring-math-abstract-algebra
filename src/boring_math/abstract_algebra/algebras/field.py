@@ -18,11 +18,10 @@ Field
 
 .. admonition:: Field
 
-    Mathematically a Field is a Commutative Ring all whose non-zero
+    Mathematically a Field is a Commutative Ring all of whose non-zero
     elements have multiplicative inverses.
 
-    By convention ``one != zero``, otherwise the algebra would consist
-    of just one unique element.
+    The field axioms require ``one != zero``.
 
     .. important::
 
@@ -30,16 +29,24 @@ Field
 
         - **add** closed, commutative and associative on reps
         - **mult** closed, commutative and associative on reps
-        - **one** an identity on reps, ``rep*one == rep == one*rep``
-        - **zero** an identity on reps, ``rep+zero == rep == zero+rep``
-        - **inv** is the mult inverse function on all non-zero reps
-        - **negate** function to negate all proper rep values
-        - **invert** function to invert all proper rep values
-        - **zero** ``!=`` **one** (by convention)
+        - **mult** distributes over **add**,
+          ``mult(a, add(b, c)) == add(mult(a, b), mult(a, c))``
+        - **one** an identity for **mult**, ``mult(rep, one) == rep``
+        - **zero** an identity for **add**, ``add(rep, zero) == rep``
+        - **negate** gives additive inverses, ``add(rep, negate(rep)) == zero``
+        - **invert** gives multiplicative inverses of non-zero reps,
+          ``mult(rep, invert(rep)) == one`` for ``rep != zero``
+        - **zero** ``!=`` **one**
+
+    .. note::
+
+        Unlike ``Ring`` and ``CommutativeRing``, the ``Field``
+        initializer takes ``mult`` before ``add``.
 
 """
 
 from collections.abc import Callable, Hashable
+from types import NotImplementedType
 from typing import Self, cast
 
 from pythonic_fp.fptools.function import compose
@@ -73,13 +80,18 @@ class FieldElement[H: Hashable](CommutativeRingElement[H]):
         """
         .. admonition:: pow
 
-            Raise the element to the integer power of ``n``.
+            Raise the element to the integer power ``n``. Negative powers
+            use the multiplicative inverse.
 
-            :param n: The integer power to raise the element to.
-            :returns: The element (or its inverse) raised to the power of n.
-            :raises ValueError: If algebra is not multiplicative.
-            :raises ValueError: If algebra does not have a multiplicative identity element.
-            :raises ValueError: If algebra does not have multiplicative inverses.
+            :param n: The integer power.
+            :returns: ``self`` raised to the ``n`` power, ``one`` when ``n == 0``.
+            :raises ValueError: If the algebra lacks a multiplication method,
+                                a multiplicative identity or an invert function.
+
+            .. note::
+
+                For ``zero`` and ``n < 0``, the user supplied ``invert`` is
+                called on ``zero``. Whatever it raises propagates.
 
         """
         algebra = self._algebra
@@ -88,7 +100,7 @@ class FieldElement[H: Hashable](CommutativeRingElement[H]):
         if (one := algebra._one) is None:
             raise ValueError('Algebra has no multiplicative identity')
         if (invert := algebra._inv) is None:
-            raise ValueError('Algebra not invertable')
+            raise ValueError('Algebra not invertible')
         if n >= 0:
             r, r1 = one, self()
             while n > 0:
@@ -101,9 +113,27 @@ class FieldElement[H: Hashable](CommutativeRingElement[H]):
                 r, n = mult(r, r1), n + 1
             return cast(Self, algebra(r))
 
-    def __truediv__(self, right: Self) -> Self:
-        """Divide self by right."""
-        return self * right**(-1)
+    def __truediv__(self, right: object) -> Self | NotImplementedType:
+        """
+        .. admonition:: truediv
+
+            Divide by an element of the same concrete field,
+            ``self * right**-1``.
+
+            :param right: Another element of the same concrete field.
+            :returns: The quotient, otherwise ``NotImplemented``.
+            :raises ValueError: If ``right`` is an element of a different
+                                concrete field of the same type.
+
+            .. note::
+
+                Division by ``zero`` calls the user supplied ``invert`` on
+                ``zero``. Whatever it raises is propagated.
+
+        """
+        if isinstance(right, type(self)):
+            return self * right**-1
+        return NotImplemented
 
 
 class Field[H: Hashable](CommutativeRing[H]):
@@ -120,16 +150,17 @@ class Field[H: Hashable](CommutativeRing[H]):
         """
         .. admonition:: init
 
-            :param mult: Closed associative function reps.
-            :param add: Closed commutative and associative function reps.
+            :param mult: Closed, commutative and associative function on
+                         reps, distributing over ``add``.
+            :param add: Closed, commutative and associative function on reps.
             :param one: Representation for multiplicative identity.
             :param zero: Representation for additive identity.
             :param negate: Function mapping element representation to the
                            representation of corresponding negated element.
             :param invert: Function mapping non-zero element representations
                            to their multiplicative inverses.
-            :param narrow: Narrow the rep type, many to one function, like
-                           choosing an element from a coset of a group,
+            :param narrow: Optional many-to-one function choosing the canonical
+                           ``rep`` of each element, like a representative of a coset.
 
         """
         super().__init__(
@@ -146,11 +177,11 @@ class Field[H: Hashable](CommutativeRing[H]):
         """
         .. admonition:: call
 
-            Add the unique element to the field with a with the given
-            narrowed rep.
+            Return the unique element of the field with the given ``rep``,
+            after narrowing, adding it to the field if not already present.
 
-            :param rep: Representation to add if not already present.
-            :returns: The unique element with that representation.
+            :param rep: Representation of the element.
+            :returns: The unique element with that narrowed representation.
 
         """
         rep = self._narrow(rep)

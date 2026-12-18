@@ -18,23 +18,24 @@ Commutative Monoid
 
 .. admonition:: Commutative Monoid
 
-    Mathematically a commutative Monoid is a Semigroup ``M`` along with
-    an identity element ``u``, such that
+    Mathematically a Commutative Monoid is a Commutative Semigroup ``M``
+    with an identity element ``u``,
 
-    ``(∃u ∈ M) => (∀m ∈ M)(u+m = m+u = m)``
+    ``(∃u ∈ M)(∀m ∈ M)(u+m = m)``
 
-    When such an identity element u exists, it is necessarily unique.
+    When such an identity element exists, it is necessarily unique.
 
     .. important::
 
-        **Contract:** Commutative Monoid initializer parameters must have
+        **Contract:** CommutativeMonoid initializer parameters must have
 
-        - **add** closed commutative and associative on reps
-        - **zero** an identity on reps, ``rep+zero == rep == zero+rep``
+        - **add** closed, commutative and associative on reps
+        - **zero** an identity on reps, ``add(rep, zero) == rep``
 
 """
 
 from collections.abc import Callable, Hashable
+from types import NotImplementedType
 from typing import Self, cast
 
 from .commutative_semigroup import CommutativeSemigroup, CommutativeSemigroupElement
@@ -62,20 +63,21 @@ class CommutativeMonoidElement[H: Hashable](CommutativeSemigroupElement[H]):
         """
         return f'CommutativeMonoidElement<{self._rep!s}>'
 
-    def __mul__(self, n: object) -> Self:
+    def __mul__(self, n: object) -> Self | NotImplementedType:
         """
         .. admonition:: mul
 
-            Repeatedly add an element to itself ``n >= 0`` times.
+            Integer multiple of the element, the sum of ``n >= 0`` copies
+            of the element.
 
-            :param n: Object, usually a non-negative ``int`` or action.
-            :returns: If ``n: int`` then self added to itself n times
-                      else NotImplemented.
-            :raises ValueError: When ``n < 0``.
-            :raises ValueError: If ``self`` and ``other`` are same type but
-                                different concrete algebras.
-            :raises TypeError: If algebra fails to have an additive
-                               identity element or an addition method.
+            :param n: A non-negative integer.
+            :returns: The sum of ``n`` copies of ``self``, ``zero`` when
+                      ``n == 0``, otherwise ``NotImplemented``.
+            :raises ValueError: If ``n < 0``.
+            :raises TypeError: If the algebra lacks an addition method or an
+                               additive identity.
+            :raises TypeError: If ``n`` is an element of the algebra, since
+                               element multiplication is not defined.
 
         """
         if isinstance(n, int):
@@ -89,16 +91,18 @@ class CommutativeMonoidElement[H: Hashable](CommutativeSemigroupElement[H]):
                 while n > 0:
                     r, n = add(r, r1), n - 1
                 return cast(Self, algebra(r))
-            msg = f'For an commutative monoid n>=0, but n={n} was given'
+            msg = f'For a commutative monoid n>=0, but n={n} was given'
             raise ValueError(msg)
         if isinstance(n, type(self)):
             msg = 'Element multiplication not defined on algebra'
-            raise ValueError(msg)
+            raise TypeError(msg)
         return NotImplemented
 
-    def __rmul__(self, n: int) -> Self:
-        """Repeatedly add an element to itself ``n > 0`` times."""
-        return self.__mul__(n)
+    def __rmul__(self, left: object) -> Self | NotImplementedType:
+        """``n * x`` for an int ``n``; same as ``x * n``."""
+        if isinstance(left, int):
+            return self.__mul__(left)
+        return NotImplemented
 
 
 class CommutativeMonoid[H: Hashable](CommutativeSemigroup[H]):
@@ -111,10 +115,10 @@ class CommutativeMonoid[H: Hashable](CommutativeSemigroup[H]):
         """
         .. admonition:: init
 
-            :param add: Closed commutative and associative function reps.
+            :param add: Closed, commutative and associative function on reps.
             :param zero: Representation for additive identity.
-            :param narrow: Narrow the rep type, many-to-one function. Like
-                           choosing an element from a coset of a group.
+            :param narrow: Optional many-to-one function choosing the canonical
+                           ``rep`` of each element, like a representative of a coset.
 
         """
         super().__init__(add=add, narrow=narrow)
@@ -124,10 +128,10 @@ class CommutativeMonoid[H: Hashable](CommutativeSemigroup[H]):
         """
         .. admonition:: call
 
-            Add the unique element to the commutative monoid with the
-            given, perhaps narrowed, ``rep``.
+            Return the unique element of the commutative monoid with the given ``rep``,
+            after narrowing, adding it to the commutative monoid if not already present.
 
-            :param rep: Representation to add if not already present.
+            :param rep: Representation of the element.
             :returns: The unique element with that narrowed representation.
 
         """

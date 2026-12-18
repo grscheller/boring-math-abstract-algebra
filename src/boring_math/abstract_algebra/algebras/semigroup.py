@@ -19,19 +19,21 @@ Semigroup
 .. admonition:: Semigroup
 
     Mathematically a Semigroup is a set ``S`` along with an
-    associative binary operation ``*`` such that
+    associative binary operation ``*``,
 
-    ``(∀x ∈ S)(∀y ∈ S)(∀z ∈ S) => (x*(y*z)) = ((x*y)*z)``
+    ``(∀x, y, z ∈ S)(x*(y*z) = (x*y)*z)``
 
     .. important::
 
         **Contract:** Semigroup initializer parameters must have
 
-        - **mult** closed and associative on reps
+        - **mult** closed and associative on reps,
+          ``mult(a, mult(b, c)) == mult(mult(a, b), c)``
 
 """
 
 from collections.abc import Callable, Hashable
+from types import NotImplementedType
 from typing import Self, cast
 
 from pythonic_fp.fptools.function import compose, partial
@@ -61,16 +63,19 @@ class SemigroupElement[H: Hashable](BaseElement[H]):
         """
         return f'SemigroupElement<{self._rep!s}>'
 
-    def __mul__(self, right: object) -> Self:
+    def __mul__(self, right: object) -> Self | NotImplementedType:
         """
         .. admonition:: mul
 
-            Multiply two elements of the same concrete algebra together.
+            Multiply two elements of the same concrete algebra.
 
-            :param right: An element within the same concrete algebra or a right action.
-            :returns: The product ``self * right`` otherwise ``NotImplemented``.
-            :raises ValueError: If ``self`` and ``right`` are same type but
-                                different concrete algebras.
+            :param right: Another element of the same concrete algebra.
+            :returns: The product ``self * right``, otherwise ``NotImplemented``.
+            :raises ValueError: If ``right`` is an element of a different
+                                concrete algebra of the same type.
+            :raises ValueError: If the algebra lacks a multiplication method.
+            :raises TypeError: If ``right`` is an ``int``, since integer
+                               multiples need addition.
 
         """
         if isinstance(right, type(self)):
@@ -86,42 +91,27 @@ class SemigroupElement[H: Hashable](BaseElement[H]):
                 raise ValueError(msg)
 
         if isinstance(right, int):
-            msg = 'Multiplication by an int on right not defined since addition not defined'
-            raise TypeError(msg)
-
-        msg = 'Multiplications only defined between elements and ints.'
-        raise TypeError(msg)
-
-    def __rmul__(self, left: object) -> Self:
-        """
-        .. admonition:: rmul
-
-            When left side of multiplication does not know how to
-            multiply right side.
-
-            :param left: Left side of the multiplication.
-            :returns: Never returns, otherwise ``left.__mul__(right)``
-                      would have worked.
-            :raises TypeError: When multiplying on left by an int.
-
-        """
-        if isinstance(left, int):
             msg = 'Multiplication by an int not defined since addition not defined'
             raise TypeError(msg)
+        return NotImplemented
 
+    def __rmul__(self, left: object) -> Self | NotImplementedType:
+        """``n * x`` for an int ``n``; same as ``x * n``."""
+        if isinstance(left, int):
+            return self.__mul__(left)
         return NotImplemented
 
     def __pow__(self, n: int) -> Self:
         """
         .. admonition:: pow
 
-            Raising element to a positive integer power is the same as
-            repeated multiplication.
+            Raise the element to a positive integer power ``n``, the
+            product of ``n`` copies of the element.
 
-            :param n: Multiply element to itself n > 0 times.
-            :returns: The product of the element n times.
-            :raises ValueError: When n <= 0.
-            :raises ValueError: If algebra does not have a mult attribute.
+            :param n: A positive integer power.
+            :returns: ``self`` raised to the ``n`` power.
+            :raises ValueError: If ``n <= 0``.
+            :raises ValueError: If the algebra lacks a multiplication method.
 
         """
         if n > 0:
@@ -137,7 +127,6 @@ class SemigroupElement[H: Hashable](BaseElement[H]):
 
 
 class Semigroup[H: Hashable](BaseSet[H]):
-
     def __init__(
         self,
         mult: Callable[[H, H], H],
@@ -147,26 +136,31 @@ class Semigroup[H: Hashable](BaseSet[H]):
         .. admonition:: init
 
             :param mult: Associative function ``H X H -> H`` on reps.
-            :param narrow: Narrow the rep type, many-to-one function. Like
-                           choosing a representative from a coset of a group.
+            :param narrow: Optional many-to-one function choosing the canonical
+                           ``rep`` of each element, like a representative of a coset.
 
         """
         super().__init__(narrow=narrow)
-        self._mult = lambda left, right: compose(partial(mult, left), self._narrow)(right)
+        self._mult = lambda left, right: compose(partial(mult, left), self._narrow)(
+            right
+        )
 
     def __call__(self, rep: H) -> SemigroupElement[H]:
         """
-        Add the unique element to the semigroup with a with the given,
-        perhaps narrowed, ``rep``.
+        .. admonition:: call
 
-        :param rep: Representation to add if not already present.
-        :returns: The unique element with that representation.
+            Return the unique element of the semigroup with the given ``rep``,
+            after narrowing, adding it to the semigroup if not already present.
+
+            :param rep: Representation of the element.
+            :returns: The unique element with that narrowed representation.
 
         """
         rep = self._narrow(rep)
         return cast(
             SemigroupElement[H],
             self._elements.setdefault(
-                rep, SemigroupElement(rep, self),
+                rep,
+                SemigroupElement(rep, self),
             ),
         )

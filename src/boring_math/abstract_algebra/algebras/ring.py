@@ -18,27 +18,37 @@ Ring
 
 .. admonition:: Ring
 
-    Mathematically a Ring is an abelian group under addition and a
-    Monoid under multiplication. The additive and multiplicative
-    identities are denoted ``one`` and ``zero`` respectfully.
+    Mathematically a Ring is an Abelian Group under addition and a
+    Monoid under multiplication, with multiplication distributing over
+    addition. The additive and multiplicative identities are denoted
+    ``zero`` and ``one`` respectively.
 
-    By convention ``one != zero``, otherwise the algebra would consist
-    of just one unique element.
+    This library requires ``one != zero``. A ring with ``one == zero``
+    is the zero ring, which consists of a single element.
 
-.. important::
+    .. caution::
 
-   **Contract:** Ring initializer parameters must have
+       No assumptions are made whether or not multiplication is
+       commutative.
 
-   - **add** closed, commutative and associative on reps
-   - **mult** closed and associative on reps
-   - **one** an identity on reps, ``rep*one == rep == one*rep``
-   - **zero** an identity on reps, ``rep+zero == rep == zero+rep``
-   - **negate** maps ``rep -> -rep``, ``rep + negate(rep) == zero``
-   - **zero** ``!=`` **one**
+    .. important::
+
+       **Contract:** Ring initializer parameters must have
+
+       - **add** closed, commutative and associative on reps
+       - **mult** closed and associative on reps
+       - **mult** distributes over **add** on both sides,
+         ``mult(a, add(b, c)) == add(mult(a, b), mult(a, c))`` and
+         ``mult(add(a, b), c) == add(mult(a, c), mult(b, c))``
+       - **one** an identity for **mult**, ``mult(rep, one) == rep == mult(one, rep)``
+       - **zero** an identity for **add**, ``add(rep, zero) == rep``
+       - **negate** gives additive inverses, ``add(rep, negate(rep)) == zero``
+       - **zero** ``!=`` **one**
 
 """
 
 from collections.abc import Callable, Hashable
+from types import NotImplementedType
 from typing import Self, cast
 
 from pythonic_fp.fptools.function import compose, partial
@@ -68,20 +78,18 @@ class RingElement[H: Hashable](AbelianGroupElement[H]):
         """
         return f'RingElement<{self._rep!s}>'
 
-    def __mul__(self, right: object) -> Self:
+    def __mul__(self, right: object) -> Self | NotImplementedType:
         """
         .. admonition:: mul
 
-            Left multiplication for ``*`` operator.
+            Ring product of two elements, or an integer multiple.
 
-            :param right: Object right should be an element of same
-                          concrete algebra or an int.
-            :returns: Algebra product, the sum of the element right times,
-                      or ``NotImplemented``.
-            :raises ValueError: If either right not an element of the same
-                                concrete algebra  or ``right: int < 0``.
-            :raises TypeError: Multiplication not defined on the algebra
-                               that self is a member of.
+            :param right: An element of the same concrete ring, or an ``int``.
+            :returns: The product ``self * right``, for an ``int`` the integer
+                      multiple, otherwise ``NotImplemented``.
+            :raises ValueError: If ``right`` is an element of a different
+                                concrete ring of the same type.
+            :raises TypeError: If the algebra lacks a multiplication method.
 
         """
         if isinstance(right, int):
@@ -101,37 +109,23 @@ class RingElement[H: Hashable](AbelianGroupElement[H]):
 
         return NotImplemented
 
-    def __rmul__(self, left: object) -> Self:
-        """
-        .. admonition:: rmul
-
-            Right multiplication for ``*`` operator.
-
-            :param left: Object ``left`` should be an int.
-            :returns: The sum of the element ``left`` times.
-            :raises TypeError: If object on left does not act
-                               on object on right
-
-        """
+    def __rmul__(self, left: object) -> Self | NotImplementedType:
+        """``n * x`` for an int ``n``; same as ``x * n``."""
         if isinstance(left, int):
             return self.__mul__(left)
-
-        msg = 'Object on left does not act on object on right.'
-        raise TypeError(msg)
+        return NotImplemented
 
     def __pow__(self, n: int) -> Self:
         """
         .. admonition:: pow
 
-            Raise element to power to the integer power of n>=0.
+            Raise the element to the power ``n >= 0``.
 
-            :param n: The ``int`` power to raise the element to.
-            :returns: The element  raised to the non-negative integer
-                      n power.
-            :raises ValueError: If algebra is not multiplicative.
-            :raises ValueError: If algebra does not have a multiplicative
-                                identity element.
-            :raises ValueError: If n < 0.
+            :param n: A non-negative integer power.
+            :returns: ``self`` raised to the ``n`` power, ``one`` when ``n == 0``.
+            :raises ValueError: If ``n < 0``.
+            :raises ValueError: If the algebra lacks a multiplication method
+                                or a multiplicative identity.
 
         """
         algebra = self._algebra
@@ -162,14 +156,15 @@ class Ring[H: Hashable](AbelianGroup[H]):
         """
         .. admonition:: init
 
-            :param add: Closed commutative and associative function reps.
-            :param mult: Closed associative function reps.
+            :param add: Closed, commutative and associative function on reps.
+            :param mult: Closed and associative function on reps,
+                         distributing over ``add``.
             :param one: Representation for multiplicative identity.
             :param zero: Representation for additive identity.
             :param negate: Function mapping element representation to the
                            representation of corresponding negated element.
-            :param narrow: Narrow the rep type, many-to-one function. Like
-                           choosing an element from a coset of a group.
+            :param narrow: Optional many-to-one function choosing the canonical
+                           ``rep`` of each element, like a representative of a coset.
 
         """
         super().__init__(add=add, zero=zero, negate=negate, narrow=narrow)
@@ -180,11 +175,11 @@ class Ring[H: Hashable](AbelianGroup[H]):
         """
         .. admonition:: call
 
-            Add the unique element to the ring with a with the given
-            narrowed rep.
+            Return the unique element of the ring with the given ``rep``,
+            after narrowing, adding it to the ring if not already present.
 
-            :param rep: Representation to add if not already present.
-            :returns: The unique element with that representation.
+            :param rep: Representation of the element.
+            :returns: The unique element with that narrowed representation.
 
         """
         rep = self._narrow(rep)

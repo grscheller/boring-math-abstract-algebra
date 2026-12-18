@@ -19,7 +19,9 @@ Group
 .. admonition:: Group
 
     Mathematically a Group is a Monoid ``G`` all of whose elements
-    have multiplicative inverses.
+    have multiplicative inverses,
+
+    ``(∀g ∈ G)(∃h ∈ G)(g*h = h*g = u)``, where ``u`` is the identity.
 
     .. caution::
 
@@ -30,8 +32,9 @@ Group
        **Contract:** Group initializer parameters must have
 
        - **mult** closed and associative on reps
-       - **one** an identity on reps, ``rep*one == rep == one*rep``
-       - **inv** must me idempotent: ``inv(inv(rep)) == rep``
+       - **one** an identity on reps, ``mult(rep, one) == rep == mult(one, rep)``
+       - **invert** gives inverses,
+         ``mult(rep, invert(rep)) == one == mult(invert(rep), rep)``
 
 """
 
@@ -69,13 +72,13 @@ class GroupElement[H: Hashable](MonoidElement[H]):
         """
         .. admonition:: pow
 
-            Raise the element to the integer power of n.
+            Raise the element to the integer power ``n``. Negative powers
+            use the inverse element.
 
-            :param n: The int power to raise the element to.
-            :returns: The element (or its inverse) raised to the integer n power.
-            :raises ValueError: If element's algebra
-            :raises ValueError: If ``self`` and ``other`` are same type but different concrete groups.
-            :raises ValueError: If algebra fails to have an identity or elements not invertible.
+            :param n: The integer power.
+            :returns: ``self`` raised to the ``n`` power, ``one`` when ``n == 0``.
+            :raises ValueError: If the algebra lacks a multiplication method,
+                                an identity element or an invert function.
 
         """
         algebra = self._algebra
@@ -84,7 +87,7 @@ class GroupElement[H: Hashable](MonoidElement[H]):
         if (one := algebra._one) is None:
             raise ValueError('Algebra has no multiplicative identity')
         if (invert := algebra._inv) is None:
-            raise ValueError('Algebra not invertable')
+            raise ValueError('Algebra not invertible')
         if n >= 0:
             r, r1 = one, self()
             while n > 0:
@@ -112,8 +115,8 @@ class Group[H: Hashable](Monoid[H]):
             :param one: Representation for multiplicative identity.
             :param invert: Function ``H -> H`` mapping element representation to
                            the representation of corresponding inverse element.
-            :param narrow: Narrow the rep type, many-to-one function. Like
-                           choosing an element from a coset of a group.
+            :param narrow: Optional many-to-one function choosing the canonical
+                           ``rep`` of each element, like a representative of a coset.
 
         """
         super().__init__(mult=mult, one=one, narrow=narrow)
@@ -123,11 +126,11 @@ class Group[H: Hashable](Monoid[H]):
         """
         .. admonition:: call
 
-            Add the unique element to the group with a with the given,
-            perhaps narrowed, rep.
+            Return the unique element of the group with the given ``rep``,
+            after narrowing, adding it to the group if not already present.
 
-            :param rep: Representation to add if not already present.
-            :returns: The unique element with that representation.
+            :param rep: Representation of the element.
+            :returns: The unique element with that narrowed representation.
 
         """
         rep = self._narrow(rep)

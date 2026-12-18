@@ -33,14 +33,17 @@ class PartialOrder[O](Protocol):
 
         .. important::
 
-            Contract: Operator ``<=`` is reflexive, anti-symmetric and transitive.
+            **Contract:** Operator ``<=`` is reflexive, antisymmetric and
+            transitive.
 
     """
 
     def __le__(self, right: Self) -> bool:
         """
-        :param right: RHS of <= comparison
-        :returns: self <= right
+        .. admonition:: le
+
+            :param right: RHS of ``<=`` comparison
+            :returns: ``self <= right``
 
         """
         ...
@@ -52,7 +55,14 @@ class TotalOrder[O](PartialOrder[O], Protocol):
 
         .. important::
 
-            Contract: Overloaded methods must still define a total order.
+            **Contract:** Operator ``<=`` is a partial order that is
+            also total, for all ``a`` and ``b``, ``a <= b`` or ``b <= a``.
+            Overriding methods must agree with ``<=``.
+
+        .. note::
+
+            The default ``<``, ``>=`` and ``>`` methods are inherited
+            only by classes that subclass ``TotalOrder`` explicitly.
 
     """
 
@@ -60,8 +70,8 @@ class TotalOrder[O](PartialOrder[O], Protocol):
         """
         .. admonition:: lt
 
-            :param right: RHS of < comparison
-            :returns: self < right
+            :param right: RHS of ``<`` comparison
+            :returns: ``self < right``
 
         """
         return self <= right and self != right

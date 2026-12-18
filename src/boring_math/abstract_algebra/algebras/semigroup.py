@@ -19,15 +19,16 @@ Semigroup
 .. admonition:: Semigroup
 
     Mathematically a Semigroup is a set ``S`` along with an
-    associative binary operation ``*`` such that
+    associative binary operation ``*``,
 
-    ``(∀x ∈ S)(∀y ∈ S)(∀z ∈ S) => (x*(y*z)) = ((x*y)*z)``
+    ``(∀x, y, z ∈ S)(x*(y*z) = (x*y)*z)``
 
     .. important::
 
         **Contract:** Semigroup initializer parameters must have
 
-        - **mult** closed and associative on reps
+        - **mult** closed and associative on reps,
+          ``mult(a, mult(b, c)) == mult(mult(a, b), c)``
 
 """
 
@@ -66,14 +67,15 @@ class SemigroupElement[H: Hashable](BaseElement[H]):
         """
         .. admonition:: mul
 
-            Raising element to a positive integer power is the same as
-            repeated multiplication.
+            Multiply two elements of the same concrete algebra.
 
-            :param right: The object acting on the right.
-            :returns: The product if it exists.
-            :raises ValueError: When right not multiplicative on the algebra's elements.
-            :raises ValueError: If algebra does not have a mult attribute.
-            :raises ValueError: When right is an int since addition not defined.
+            :param right: Another element of the same concrete algebra.
+            :returns: The product ``self * right``, otherwise ``NotImplemented``.
+            :raises ValueError: If ``right`` is an element of a different
+                                concrete algebra of the same type.
+            :raises ValueError: If the algebra lacks a multiplication method.
+            :raises TypeError: If ``right`` is an ``int``, since integer
+                               multiples need addition.
 
         """
         if isinstance(right, type(self)):
@@ -103,13 +105,13 @@ class SemigroupElement[H: Hashable](BaseElement[H]):
         """
         .. admonition:: pow
 
-            Raising element to a positive integer power is the same as
-            repeated multiplication.
+            Raise the element to a positive integer power ``n``, the
+            product of ``n`` copies of the element.
 
-            :param n: Multiply element to itself n > 0 times.
-            :returns: The product of the element n times.
-            :raises ValueError: When n <= 0.
-            :raises ValueError: If algebra does not have a mult attribute.
+            :param n: A positive integer power.
+            :returns: ``self`` raised to the ``n`` power.
+            :raises ValueError: If ``n <= 0``.
+            :raises ValueError: If the algebra lacks a multiplication method.
 
         """
         if n > 0:
@@ -134,8 +136,8 @@ class Semigroup[H: Hashable](BaseSet[H]):
         .. admonition:: init
 
             :param mult: Associative function ``H X H -> H`` on reps.
-            :param narrow: Narrow the rep type, many-to-one function. Like
-                           choosing a representative from a coset of a group.
+            :param narrow: Optional many-to-one function choosing the canonical
+                           ``rep`` of each element, like a representative of a coset.
 
         """
         super().__init__(narrow=narrow)
@@ -145,11 +147,13 @@ class Semigroup[H: Hashable](BaseSet[H]):
 
     def __call__(self, rep: H) -> SemigroupElement[H]:
         """
-        Add the unique element to the semigroup with a with the given,
-        perhaps narrowed, ``rep``.
+        .. admonition:: call
 
-        :param rep: Representation to add if not already present.
-        :returns: The unique element with that representation.
+            Return the unique element of the semigroup with the given ``rep``,
+            after narrowing, adding it to the semigroup if not already present.
+
+            :param rep: Representation of the element.
+            :returns: The unique element with that narrowed representation.
 
         """
         rep = self._narrow(rep)

@@ -19,13 +19,15 @@ Commutative Semigroup
 .. admonition:: Commutative Semigroup
 
     Mathematically a Commutative Semigroup is a set ``S`` along with an
-    associative binary operation ``+`` such that
+    associative and commutative binary operation ``+``,
 
-    ``(∀x ∈ S)(∀y ∈ S)(∀z ∈ S) => (x+(y+z)) = ((x+y)+z)``
+    ``(∀x, y, z ∈ S)(x+(y+z) = (x+y)+z)``
+
+    ``(∀x, y ∈ S)(x+y = y+x)``
 
     .. important::
 
-        **Contract:** Group initializer parameters must have
+        **Contract:** CommutativeSemigroup initializer parameters must have
 
         - **add** closed, commutative and associative on reps
 
@@ -92,17 +94,16 @@ class CommutativeSemigroupElement[H: Hashable](BaseElement[H]):
         """
         .. admonition:: mul
 
-            Repeatedly add an element to itself n > 0 times.
+            Integer multiple of the element, the sum of ``n > 0`` copies
+            of the element.
 
-            :param n: Object, usually a positive int or action.
-            :returns: If n: int then self added to itself n times
-                      else NotImplemented.
-            :raises ValueError: When n <= 0.
-            :raises ValueError: If self and other are same type but
-                                different concrete algebras.
-            :raises TypeError: If an add method was not defined on the algebra.
-            :raises TypeError: Element multiplication attempted but algebra
-                               is not multiplicative.
+            :param n: A positive integer.
+            :returns: The sum of ``n`` copies of ``self``, otherwise
+                      ``NotImplemented``.
+            :raises ValueError: If ``n <= 0``.
+            :raises TypeError: If the algebra lacks an addition method.
+            :raises TypeError: If ``n`` is an element of the algebra, since
+                               element multiplication is not defined.
 
         """
         algebra = self._algebra
@@ -114,7 +115,7 @@ class CommutativeSemigroupElement[H: Hashable](BaseElement[H]):
                 while n > 1:
                     r, n = add(r1, r), n - 1
                 return cast(Self, algebra(r))
-            msg = f'For an commutative semigroup n>0, but n={n} was given'
+            msg = f'For a commutative semigroup n>0, but n={n} was given'
             raise ValueError(msg)
         if isinstance(n, type(self)):
             msg = 'Element multiplication not defined on algebra'
@@ -137,9 +138,9 @@ class CommutativeSemigroup[H: Hashable](BaseSet[H]):
         """
         .. admonition:: init
 
-            :param add: Closed commutative and associative function reps.
-            :param narrow: Narrow the rep type, many-to-one function. Like
-                           choosing an element from a coset of a group.
+            :param add: Closed, commutative and associative function on reps.
+            :param narrow: Optional many-to-one function choosing the canonical
+                           ``rep`` of each element, like a representative of a coset.
 
         """
         super().__init__(narrow=narrow)
@@ -149,11 +150,11 @@ class CommutativeSemigroup[H: Hashable](BaseSet[H]):
         """
         .. admonition:: call
 
-            Add the unique element to the commutative semigroup with the
-            given, perhaps narrowed, ``rep``.
+            Return the unique element of the commutative semigroup with the given ``rep``,
+            after narrowing, adding it to the commutative semigroup if not already present.
 
-            :param rep: Representation to add if not already present.
-            :returns: The unique element with that representation.
+            :param rep: Representation of the element.
+            :returns: The unique element with that narrowed representation.
 
         """
         rep = self._narrow(rep)

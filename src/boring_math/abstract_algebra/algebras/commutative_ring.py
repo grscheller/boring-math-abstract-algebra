@@ -23,19 +23,21 @@ Commutative Ring
 
     .. important::
 
-        **Contract:** Ring initializer parameters must have
+        **Contract:** CommutativeRing initializer parameters must have
 
         - **add** closed, commutative and associative on reps
         - **mult** closed, commutative and associative on reps
-        - **one** an identity on reps, ``rep*one == rep == one*rep``
-        - **zero** an identity on reps, ``rep+zero == rep == zero+rep``
-        - **negate** maps ``rep -> -rep``, ``rep + negate(rep) == zero``
+        - **mult** distributes over **add**,
+          ``mult(a, add(b, c)) == add(mult(a, b), mult(a, c))``
+        - **one** an identity for **mult**, ``mult(rep, one) == rep``
+        - **zero** an identity for **add**, ``add(rep, zero) == rep``
+        - **negate** gives additive inverses, ``add(rep, negate(rep)) == zero``
         - **zero** ``!=`` **one**
 
-    .. warning::
+    .. versionchanged:: 5.2.0
 
-        CommutativeRing now takes (add, mult, …); previously it took
-        (mult, add, …).
+        The initializer takes ``(add, mult, ...)``, matching ``Ring``.
+        Previously it took ``(mult, add, ...)``.
 
 """
 
@@ -81,14 +83,15 @@ class CommutativeRing[H: Hashable](Ring[H]):
         """
         .. admonition:: init
 
-            :param add: Closed commutative and associative function reps.
-            :param mult: Closed associative function reps.
+            :param add: Closed, commutative and associative function on reps.
+            :param mult: Closed, commutative and associative function on
+                         reps, distributing over ``add``.
             :param one: Representation for multiplicative identity.
             :param zero: Representation for additive identity.
             :param negate: Function mapping element representation to the
                            representation of corresponding negated element.
-            :param narrow: Narrow the rep type, many-to-one function. Like
-                           choosing an element from a coset of a group.
+            :param narrow: Optional many-to-one function choosing the canonical
+                           ``rep`` of each element, like a representative of a coset.
 
         """
         super().__init__(
@@ -99,11 +102,11 @@ class CommutativeRing[H: Hashable](Ring[H]):
         """
         .. admonition:: call
 
-            Add the unique element to the ring with a with the given
-            perhaps narrowed rep.
+            Return the unique element of the commutative ring with the given ``rep``,
+            after narrowing, adding it to the commutative ring if not already present.
 
-            :param rep: Representation to add if not already present.
-            :returns: The unique element with that representation.
+            :param rep: Representation of the element.
+            :returns: The unique element with that narrowed representation.
 
         """
         rep = self._narrow(rep)

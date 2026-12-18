@@ -18,18 +18,19 @@ Monoid
 
 .. admonition:: Monoid
 
-    Mathematically a Monoid is a Semigroup ``M`` such that
+    Mathematically a Monoid is a Semigroup ``M`` with an identity
+    element ``u``,
 
-    ``(∃u ∈ M) => (∀m ∈ M)(u*m = m*u = m)``
+    ``(∃u ∈ M)(∀m ∈ M)(u*m = m*u = m)``
 
-    When such an identity element u exists, it is necessarily unique.
+    When such an identity element exists, it is necessarily unique.
 
     .. important::
 
        **Contract:** Monoid initializer parameters must have
 
        - **mult** closed and associative on reps
-       - **one** an identity on reps, ``rep*one == rep == one*rep``
+       - **one** an identity on reps, ``mult(rep, one) == rep == mult(one, rep)``
 
 """
 
@@ -50,8 +51,9 @@ class MonoidElement[H: Hashable](SemigroupElement[H]):
         """
         .. admonition:: init
 
-            :param rep: Representative to to narrow when adding element.
-            :param algebra: Monoid to add element to.
+            :param rep: Representation, narrowed by the monoid to the
+                        element's canonical ``rep``.
+            :param algebra: Monoid to which the element belongs.
 
         """
         super().__init__(rep, cast(Semigroup[H], algebra))
@@ -61,7 +63,7 @@ class MonoidElement[H: Hashable](SemigroupElement[H]):
         .. admonition:: user string
 
             Construct the string 'MonoidElement<rep_str>'
-            where rep_str = str(rep>.
+            where rep_str = str(rep).
 
             :returns: A string meaningful to an end user.
 
@@ -72,15 +74,13 @@ class MonoidElement[H: Hashable](SemigroupElement[H]):
         """
         .. admonition:: pow
 
-            Raise the element to power to the power of ``n>=0``.
+            Raise the element to the power ``n >= 0``.
 
-            :param n: The integer power to raise the element to.
-            :returns: The element (or its inverse) raised to the
-                      integer ``n`` power.
-            :raises TypeError: If ``self`` and ``other`` are different types.
-            :raises ValueError: If ``self`` and ``other`` are same type
-                                but different concrete monoids.
-            :raises ValueError: If algebra fails to have an identity element.
+            :param n: A non-negative integer power.
+            :returns: ``self`` raised to the ``n`` power, ``one`` when ``n == 0``.
+            :raises ValueError: If ``n < 0``.
+            :raises ValueError: If the algebra lacks a multiplication method
+                                or an identity element.
 
         """
         if n >= 0:
@@ -109,8 +109,8 @@ class Monoid[H: Hashable](Semigroup[H]):
 
             :param mult: Associative function ``H X H -> H`` on representations.
             :param one: Representation for multiplicative identity.
-            :param narrow: Narrow the rep type, many-to-one function. Like
-                           choosing an element from a coset of a group.
+            :param narrow: Optional many-to-one function choosing the canonical
+                           ``rep`` of each element, like a representative of a coset.
 
         """
         super().__init__(mult=mult, narrow=narrow)
@@ -120,11 +120,11 @@ class Monoid[H: Hashable](Semigroup[H]):
         """
         .. admonition:: call
 
-            Add the unique element to the monoid with a with the given
-            narrowed rep.
+            Return the unique element of the monoid with the given ``rep``,
+            after narrowing, adding it to the monoid if not already present.
 
-            :param rep: Representation to add if not already present.
-            :returns: The unique element with that representation.
+            :param rep: Representation of the element.
+            :returns: The unique element with that narrowed representation.
 
         """
         rep = self._narrow(rep)

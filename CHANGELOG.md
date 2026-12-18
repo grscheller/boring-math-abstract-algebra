@@ -21,7 +21,8 @@ Worked on
 - NotImplemented operator protocol
 - CommutativeRing exports
 - Documentation improvements
-- Claude Opus 5.0 docstring code review
+- Claude AI docstring code review
+- added stub modules for actions and laws
 
 #### Return NotImplemented for unsupported + and - operands
 
@@ -44,7 +45,7 @@ TODO: On next major release, make Field arg order consistent with rest.
 #### Minor docstring improvement for four algebras modules
     
 - commutative_semigroup.py
-- fields.py
+- field.py
 - ring.py
 - semigroup.py
 

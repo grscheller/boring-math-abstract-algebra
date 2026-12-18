@@ -50,6 +50,8 @@ Infrastructure to Represent Abstract Algebras
     - One-to-one correspondence between elements and narrowed ``rep`` values.
     - Algebra operations act on the elements themselves, not on their reps.
     - Algebras know how to manipulate the representations of their elements.
+    - Supplied functions take rep parameters and return rep values
+    - Supplied attributes are rep valued
 
     **Implementation Details**
 

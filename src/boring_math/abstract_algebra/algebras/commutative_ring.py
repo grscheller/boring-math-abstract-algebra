@@ -32,6 +32,11 @@ Commutative Ring
         - **negate** maps ``rep -> -rep``, ``rep + negate(rep) == zero``
         - **zero** ``!=`` **one**
 
+    .. warning::
+
+        CommutativeRing now takes (add, mult, …); previously it took
+        (mult, add, …).
+
 """
 
 from collections.abc import Callable, Hashable

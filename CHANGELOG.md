@@ -24,6 +24,24 @@ Worked on
 - Claude AI docstring code review
 - added stub modules for actions and laws
 
+#### User-visible changes
+
+- `CommutativeRing` and `CommutativeRingElement` are now exported from
+  `boring_math.abstract_algebra.algebras`.
+- **Changed argument order:** `CommutativeRing` now takes
+  `(add, mult, one, zero, negate, narrow)`, matching `Ring`. In 5.1.x it
+  took `(mult, add, ...)`. Code that imported it from
+  `algebras.commutative_ring` and passed arguments positionally will
+  silently compute wrong results; use keyword arguments or swap them.
+- Operators `+`, `-`, `*` and `/` now return `NotImplemented` for
+  operands they don't support, so another type's reflected operator
+  (`__radd__`, `__rmul__`, ...) can handle the operation. If none does,
+  Python raises its standard `TypeError`.
+- `CommutativeMonoidElement * element` now raises `TypeError` instead of
+  `ValueError`, consistent with the other algebras.
+- New stub subpackages `boring_math.abstract_algebra.actions` and
+  `boring_math.abstract_algebra.laws`; they contain no API yet.
+
 #### Return NotImplemented for unsupported + and - operands
 
 CommutativeSemigroupElement.__add__ and AbelianGroupElement.__sub__
@@ -33,21 +51,20 @@ BaseElement operator stubs take right: object to match overrides.
 GroupElement.__pow__ negative powers now loop on reps, like
 FieldElement.__pow__, removing a Self | NotImplementedType mismatch.
 
-
-#### Code clean
+#### Code cleanup
     
 - SemigroupElement.__mul__ no longer ends with a raise
-- Ring and CommutativeRing now take their arguments in the same order
     
-TODO: On next major release, make Field arg order consistent with rest.
-
-
 #### Minor docstring improvement for four algebras modules
     
 - commutative_semigroup.py
 - field.py
 - ring.py
 - semigroup.py
+
+#### TODO
+
+On next major release, make Field arg order consistent with rest.
 
 ### PyPI Released 5.1.1 - 2026-12-07
 
